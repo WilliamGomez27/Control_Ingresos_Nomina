@@ -33,12 +33,15 @@
             --ok-bg: #ecfdf5;
             --ok-text: #065f46;
             --ok-border: #a7f3d0;
+            --ok: #047857;
             --bad-bg: #fef2f2;
             --bad-text: #991b1b;
             --bad-border: #fecaca;
+            --err: #dc2626;
             --warn-bg: #fffbeb;
             --warn-text: #92400e;
             --warn-border: #fde68a;
+            --warn: #d97706;
             --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
             --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.08), 0 2px 4px -2px rgb(0 0 0 / 0.05);
             --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
@@ -61,12 +64,15 @@
             --ok-bg: #064e3b;
             --ok-text: #a7f3d0;
             --ok-border: #047857;
+            --ok: #34d399;
             --bad-bg: #450a0a;
             --bad-text: #fca5a5;
             --bad-border: #991b1b;
+            --err: #f87171;
             --warn-bg: #451a03;
             --warn-text: #fde68a;
             --warn-border: #78350f;
+            --warn: #fbbf24;
             --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
             --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.4);
             --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.5);
@@ -88,12 +94,15 @@
                 --ok-bg: #064e3b;
                 --ok-text: #a7f3d0;
                 --ok-border: #047857;
+                --ok: #34d399;
                 --bad-bg: #450a0a;
                 --bad-text: #fca5a5;
                 --bad-border: #991b1b;
+                --err: #f87171;
                 --warn-bg: #451a03;
                 --warn-text: #fde68a;
                 --warn-border: #78350f;
+                --warn: #fbbf24;
                 --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
                 --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.4);
                 --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.5);
@@ -1319,6 +1328,78 @@
             transform: translateX(-50%) translateY(0);
         }
 
+        @keyframes avisoActSlideUp {
+            from {
+                opacity: 0;
+                transform: translate(-50%, 16px);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, 0);
+            }
+        }
+
+        #avisoActualizacion {
+            position: fixed;
+            bottom: 136px;
+            left: 50%;
+            transform: translate(-50%, 0);
+            z-index: 120;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            max-width: min(460px, calc(100vw - 24px));
+            width: max-content;
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: var(--tx);
+            color: var(--bg);
+            box-shadow: var(--shadow-lg);
+            border: 1px solid rgba(14, 165, 233, 0.45);
+            font-size: 13px;
+            line-height: 1.35;
+            animation: avisoActSlideUp 0.25s ease;
+        }
+
+        .aviso-act-msg {
+            font-weight: 600;
+        }
+
+        .aviso-act-acciones {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .aviso-act-btn {
+            border: none;
+            border-radius: 999px;
+            padding: 6px 12px;
+            background: #0ea5e9;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .aviso-act-cerrar {
+            border: none;
+            background: transparent;
+            color: inherit;
+            opacity: 0.75;
+            font-size: 15px;
+            line-height: 1;
+            padding: 4px 6px;
+            cursor: pointer;
+        }
+
+        .aviso-act-cerrar:hover {
+            opacity: 1;
+        }
+
         /* ============================================================= */
         /* OPTIMIZACIÓN RESPONSIVA MÓVIL (Smartphones y pantallas pequeñas) */
         /* ============================================================= */
@@ -1488,46 +1569,257 @@
             }
         }
 
-        /* Vista de impresión */
+        /* ===== Vista de Impresión Profesional (Formato Desprendible Oficial) ===== */
+        #printVolante {
+            display: none;
+        }
+
         @media print {
+            @page {
+                size: A4 portrait;
+                margin: 10mm;
+            }
+
+            html,
             body {
-                background: #fff !important;
-                color: #000 !important;
-                padding-bottom: 0;
+                background: #ffffff !important;
+                color: #000000 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                min-height: auto !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
             }
 
-            header,
-            nav.tab-bar,
-            .btn,
-            .btn-row,
-            .q-toggle,
-            .theme-btn,
-            #toast,
-            .modal-backdrop {
+            body > *:not(#printVolante) {
                 display: none !important;
             }
 
-            .view-section {
+            #printVolante {
                 display: block !important;
+                width: 100%;
+                color: #111111;
+                font-family: Arial, Helvetica, sans-serif;
+                font-size: 10.5px;
+                line-height: 1.35;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
             }
 
-            #view-jornadas,
-            #view-horas,
-            #view-ajustes {
-                display: none !important;
+            #printVolante .pv-top-meta {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-end;
+                gap: 12px;
+                margin-bottom: 8px;
+                padding-bottom: 6px;
+                border-bottom: 2px solid #333333;
             }
 
-            .card,
-            .neto-banner,
-            .detail-card {
-                box-shadow: none !important;
-                border: 1px solid #ccc !important;
-                color: #000 !important;
+            #printVolante .pv-top-title {
+                font-size: 14px;
+                font-weight: 700;
+                letter-spacing: 0.2px;
+                color: #111111;
             }
 
-            .neto-banner {
-                background: #f4f4f4 !important;
-                color: #000 !important;
+            #printVolante .pv-top-sub {
+                font-size: 9.5px;
+                color: #555555;
+                margin-top: 2px;
+            }
+
+            #printVolante .pv-top-right {
+                text-align: right;
+                font-size: 9.5px;
+                color: #222222;
+                line-height: 1.4;
+            }
+
+            /* Caja exterior estilo comprobante oficial */
+            #printVolante .pv-box {
+                border: 1.2px solid #222222;
+                padding: 6px 8px 8px;
+                margin-bottom: 10px;
+                background: #ffffff;
+                page-break-inside: avoid;
+            }
+
+            /* Tabla principal con encabezados separados Devengado / Deducciones */
+            #printVolante .pv-head-table {
+                width: 100%;
+                border-collapse: separate;
+                border-spacing: 4px 3px;
+                margin: -3px -4px 4px;
+                width: calc(100% + 8px);
+                table-layout: fixed;
+            }
+
+            #printVolante .pv-head-table th {
+                padding: 4px 6px;
+                font-size: 10.5px;
+                font-weight: 700;
+                text-align: center;
+                color: #111111;
+            }
+
+            #printVolante .pv-head-table th.pv-empty {
+                border: none;
+                background: transparent;
+            }
+
+            #printVolante .pv-head-table th.pv-rose {
+                background: linear-gradient(to bottom, #e0a3a3, #d38b8b);
+                border: 1px solid #b57373;
+            }
+
+            #printVolante .pv-head-table th.pv-gray {
+                background: linear-gradient(to bottom, #dfdfdf, #cccccc);
+                border: 1px solid #8c8c8c;
+            }
+
+            /* Tabla de filas de conceptos */
+            #printVolante .pv-data-table {
+                width: 100%;
+                border-collapse: collapse;
+                table-layout: fixed;
+            }
+
+            #printVolante .pv-data-table td {
+                padding: 3.5px 6px;
+                border-bottom: 1px solid #e6e6e6;
+                vertical-align: middle;
+                font-size: 10px;
+                color: #111111;
+            }
+
+            #printVolante .pv-data-table tr:last-child td {
+                border-bottom: 1px solid #d4d4d4;
+            }
+
+            #printVolante .pv-col-conc { width: 41%; text-align: left; }
+            #printVolante .pv-col-cant { width: 10%; text-align: right; }
+            #printVolante .pv-col-unid { width: 10%; text-align: right; padding-right: 10px !important; }
+            #printVolante .pv-col-pago { width: 13%; text-align: right; white-space: nowrap; }
+            #printVolante .pv-col-bene { width: 13%; text-align: right; white-space: nowrap; }
+            #printVolante .pv-col-desc { width: 13%; text-align: right; white-space: nowrap; }
+
+            /* Bloque de Totales con recuadros alineados a Pagos / Beneficios / Descuentos */
+            #printVolante .pv-totals-table {
+                width: calc(100% + 8px);
+                margin: 4px -4px 0;
+                border-collapse: separate;
+                border-spacing: 4px 3px;
+                table-layout: fixed;
+            }
+
+            #printVolante .pv-totals-table td {
+                padding: 3.5px 6px;
+                font-size: 10.5px;
+                vertical-align: middle;
+            }
+
+            #printVolante .pv-tot-lbl {
+                text-align: right;
+                font-weight: 700;
+                color: #111111;
+                padding-right: 8px !important;
+            }
+
+            #printVolante .pv-tot-val {
+                text-align: right;
+                border: 1px solid #8c8c8c;
+                background: #ffffff;
+                white-space: nowrap;
+                font-variant-numeric: tabular-nums;
+            }
+
+            #printVolante .pv-tot-val.pv-bold {
+                font-weight: 700;
+                font-size: 11px;
+                border-color: #555555;
+            }
+
+            /* Barra de título gris para secciones inferiores */
+            #printVolante .pv-bar-title {
+                background: linear-gradient(to bottom, #dfdfdf, #cccccc);
+                border: 1px solid #8c8c8c;
+                padding: 4px 8px;
+                font-size: 10.5px;
+                font-weight: 700;
+                color: #111111;
+                margin-bottom: 5px;
+            }
+
+            /* Tabla de Bases para cálculo de seguridad social */
+            #printVolante .pv-ss-table {
+                width: 100%;
+                border-collapse: collapse;
+                table-layout: fixed;
+            }
+
+            #printVolante .pv-ss-table td {
+                padding: 3px 6px;
+                border-bottom: 1px solid #eeeeee;
+                font-size: 10px;
+                color: #111111;
+            }
+
+            #printVolante .pv-ss-table tr:last-child td {
+                border-bottom: none;
+            }
+
+            #printVolante .pv-ss-lbl {
+                width: 55%;
+                text-align: left;
+            }
+
+            #printVolante .pv-ss-val {
+                width: 19%;
+                text-align: right;
+                white-space: nowrap;
+                font-variant-numeric: tabular-nums;
+            }
+
+            #printVolante .pv-ss-pad {
+                width: 26%;
+            }
+
+            /* Mensaje empresarial */
+            #printVolante .pv-msg-body {
+                padding: 4px 6px 2px;
+                font-size: 10.5px;
+                color: #111111;
+            }
+
+            /* Anexo compacto de turnos del corte */
+            #printVolante .pv-anexo-table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 9.2px;
+            }
+
+            #printVolante .pv-anexo-table th {
+                text-align: left;
+                background: #f2f2f2;
+                border-bottom: 1px solid #bbbbbb;
+                padding: 3px 5px;
+                font-weight: 700;
+            }
+
+            #printVolante .pv-anexo-table td {
+                padding: 2.5px 5px;
+                border-bottom: 1px solid #eeeeee;
+                vertical-align: top;
+            }
+
+            #printVolante .pv-footer-note {
+                margin-top: 6px;
+                font-size: 8.5px;
+                color: #555555;
+                display: flex;
+                justify-content: space-between;
+                gap: 8px;
             }
         }
 
@@ -1865,6 +2157,316 @@
             color: inherit;
             cursor: pointer;
         }
+
+        /* Dropdown Info & Soporte */
+        .info-soporte-popover-payroll {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 320px;
+            background: var(--card);
+            border: 1px solid var(--bd);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            padding: 16px;
+            z-index: 1000;
+            display: none;
+            text-align: left;
+            animation: modalPop 0.18s ease-out;
+        }
+        .info-soporte-popover-payroll.show {
+            display: block;
+        }
+        @media (max-width: 480px) {
+            .info-soporte-popover-payroll {
+                position: fixed;
+                top: 65px;
+                left: 12px;
+                right: 12px;
+                width: auto;
+            }
+        }
+    
+        /* ===== Fusión Zoom v5: Desglose Devengado ($) + Botones Rápidos de Extras ===== */
+        .modal-zoom-card {
+            max-height: 92vh;
+            overflow-y: auto;
+        }
+        .zoom-badges-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 5px;
+        }
+        .zoom-breakdown-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--bd);
+        }
+        .zoom-breakdown-header .zoom-breakdown-title {
+            margin-bottom: 0;
+        }
+        .zoom-devengado-total {
+            font-size: 16px;
+            font-weight: 800;
+            color: #00a3e0;
+            white-space: nowrap;
+        }
+        .zoom-breakdown-list {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            font-size: 12.5px;
+        }
+        .zoom-breakdown-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 10px;
+            color: var(--tx-muted);
+        }
+        .zoom-breakdown-row strong {
+            color: var(--tx);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .zoom-extras-card {
+            background: var(--card-muted);
+            border: 1px solid var(--bd);
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+        }
+        .zoom-extras-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+        .zoom-extras-title {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--tx-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .zoom-extras-autosave {
+            font-size: 10.5px;
+            font-weight: 600;
+            color: var(--ok-text);
+            background: var(--ok-bg);
+            border: 1px solid var(--ok-border);
+            padding: 1px 7px;
+            border-radius: 10px;
+        }
+        .zoom-extras-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .zoom-extra-btn {
+            flex: 1 1 auto;
+            min-width: 68px;
+            padding: 7px 6px;
+            font: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            border-radius: 8px;
+            border: 1px solid var(--bd);
+            background: var(--card);
+            color: var(--tx);
+            cursor: pointer;
+            transition: all 0.15s ease;
+            text-align: center;
+            white-space: nowrap;
+        }
+        .zoom-extra-btn:hover {
+            border-color: #00a3e0;
+            color: #00a3e0;
+            transform: translateY(-1px);
+        }
+        .zoom-extra-btn.active {
+            background: rgba(0, 163, 224, 0.16);
+            border-color: #00a3e0;
+            color: #00a3e0;
+            box-shadow: 0 0 0 1px #00a3e0;
+        }
+
+        /* ===== Modo Talma (Sin Compensar) + Pago Mensual ===== */
+        .mensual-pill {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 9px 14px;
+            border-radius: 10px;
+            background: var(--primary-light);
+            border: 1px solid var(--bd-focus);
+            color: var(--primary-text);
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .zoom-comp-card {
+            background: var(--card-muted);
+            border: 1px solid var(--bd);
+            border-radius: 12px;
+            padding: 9px 12px;
+            margin-bottom: 12px;
+        }
+        .zoom-comp-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+        .zoom-comp-btn {
+            padding: 6px 4px;
+            font: inherit;
+            font-size: 11.5px;
+            font-weight: 700;
+            border-radius: 8px;
+            border: 1px solid var(--bd);
+            background: var(--card);
+            color: var(--tx);
+            cursor: pointer;
+            transition: all 0.15s ease;
+            text-align: center;
+        }
+        .zoom-comp-btn:hover {
+            border-color: #00a3e0;
+            color: #00a3e0;
+        }
+        .zoom-comp-btn.active {
+            background: rgba(0, 163, 224, 0.16);
+            border-color: #00a3e0;
+            color: #00a3e0;
+            box-shadow: 0 0 0 1px #00a3e0;
+        }
+
+        /* ===== Lector de Malla Laboral Talma (Adjunto + OCR v4) ===== */
+        .malla-cta-card {
+            background: linear-gradient(135deg, rgba(29, 78, 216, 0.08), rgba(6, 182, 212, 0.08));
+            border-color: var(--primary);
+            padding: 12px 14px;
+        }
+        .drop-zone-malla {
+            border: 2px dashed var(--primary);
+            background: var(--primary-light);
+            border-radius: 12px;
+            padding: 18px 14px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 12px;
+        }
+        .drop-zone-malla:hover, .drop-zone-malla.dragover {
+            background: rgba(59, 130, 246, 0.22);
+            transform: scale(1.005);
+        }
+        .malla-tabla-wrap {
+            max-height: 310px;
+            overflow-y: auto;
+            border: 1px solid var(--bd);
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+        .malla-tabla {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.5px;
+        }
+        .malla-tabla th {
+            position: sticky;
+            top: 0;
+            background: var(--card-muted);
+            padding: 7px 5px;
+            text-align: left;
+            font-weight: 700;
+            border-bottom: 1px solid var(--bd);
+            z-index: 2;
+            font-size: 11.5px;
+        }
+        .malla-tabla td {
+            padding: 5px;
+            border-bottom: 1px solid var(--bd);
+            vertical-align: middle;
+        }
+        .malla-tabla tr.malla-row-warn {
+            background: var(--warn-bg);
+        }
+        .malla-tabla select, .malla-tabla input[type="time"], .malla-tabla input[type="text"] {
+            padding: 4px 5px;
+            font-size: 12px;
+            border-radius: 6px;
+        }
+        .ocr-progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--bg);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+        .ocr-progress-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.2s;
+        }
+        .malla-warn-box {
+            background: var(--warn-bg);
+            color: var(--warn-text);
+            border: 1px solid var(--warn-border);
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 12px;
+            margin-bottom: 10px;
+            line-height: 1.45;
+        }
+        .malla-ok-box {
+            background: var(--ok-bg);
+            color: var(--ok-text);
+            border: 1px solid var(--ok-border);
+            border-radius: 8px;
+            padding: 7px 10px;
+            font-size: 12px;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+        .malla-preview-details {
+            background: var(--card-muted);
+            border: 1px solid var(--bd);
+            border-radius: 8px;
+            padding: 6px 10px;
+            margin-bottom: 10px;
+            font-size: 12px;
+        }
+        .malla-preview-details summary {
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--primary-text);
+        }
+        .malla-preview-img {
+            max-width: 100%;
+            max-height: 260px;
+            object-fit: contain;
+            display: block;
+            margin: 8px auto 2px;
+            border-radius: 6px;
+            border: 1px solid var(--bd);
+        }
+        @media (max-width: 600px) {
+            .malla-tabla select, .malla-tabla input[type="time"], .malla-tabla input[type="text"] {
+                font-size: 12.5px;
+                padding: 4px 3px;
+            }
+        }
+
     </style>
 </head>
 
@@ -1880,7 +2482,51 @@
                     <small>Control de Ingresos y Nómina Laboral</small>
                 </div>
             </div>
-            <div style="display:flex; gap:8px;">
+            <div style="display:flex; gap:8px; align-items:center;">
+                <!-- Botón Desplegable Info & Soporte -->
+                <div style="position:relative;">
+                    <button id="btnInfoSoporteHeader" class="theme-btn" type="button"
+                        aria-label="Información y soporte técnico" title="Información del desarrollador y soporte técnico">
+                        <span>💬</span> <span id="btnInfoSoporteHeaderTxt">Soporte</span>
+                    </button>
+                    <div id="popoverInfoSoporteHeader" class="info-soporte-popover-payroll" role="dialog" aria-label="Información y soporte técnico">
+                        <div style="display:flex; align-items:center; gap:10px; padding-bottom:10px; border-bottom:1px solid var(--bd); margin-bottom:12px;">
+                            <div style="width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg, #00a3e0, #004b87); display:flex; align-items:center; justify-content:center; font-size:18px; color:#fff;">👨‍💻</div>
+                            <div>
+                                <div style="font-size:14px; font-weight:800; color:var(--tx); line-height:1.2;">William Gómez</div>
+                                <div style="font-size:11px; color:#00a3e0; font-weight:600;">Desarrollo &amp; Soporte Oficial</div>
+                            </div>
+                        </div>
+                        <div style="font-size:12px; margin-bottom:10px;">
+                            <div style="color:var(--tx-muted); font-size:10.5px; text-transform:uppercase; font-weight:700; margin-bottom:2px;">Desarrollo:</div>
+                            <div style="color:var(--tx); font-weight:700;">William Gómez (@WilliamGomez27)</div>
+                        </div>
+                        <div style="font-size:12px; margin-bottom:10px;">
+                            <div style="color:var(--tx-muted); font-size:10.5px; text-transform:uppercase; font-weight:700; margin-bottom:2px;">Dudas y Comentarios:</div>
+                            <a href="mailto:soportewilligomez@gmail.com" style="color:#00a3e0; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
+                                ✉️ soportewilligomez@gmail.com
+                            </a>
+                        </div>
+                        <div style="font-size:12px; margin-bottom:12px;">
+                            <div style="color:var(--tx-muted); font-size:10.5px; text-transform:uppercase; font-weight:700; margin-bottom:2px;">WhatsApp Directo:</div>
+                            <a href="https://wa.me/573123909700?text=Hola%20William,%20tengo%20dudas%20o%20comentarios%20sobre%20Control%20de%20Ingresos%20Laborales" target="_blank" rel="noopener" style="color:#25d366; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
+                                💬 +57 312 390 9700
+                            </a>
+                        </div>
+                        <hr style="border:none; border-top:1px dashed var(--bd); margin:10px 0;">
+                        <div style="font-size:12px; margin-bottom:6px;">
+                            <div style="color:var(--tx-muted); font-size:10.5px; text-transform:uppercase; font-weight:700; margin-bottom:4px;">🚀 Próximos Cambios / Roadmap:</div>
+                            <ul style="margin:0; padding-left:16px; color:var(--tx-muted); font-size:11.5px; line-height:1.4;">
+                                <li>Sincronización en la nube multi-dispositivo</li>
+                                <li>Exportación de comprobante en PDF de alta fidelidad</li>
+                                <li>Módulo de transporte masivo y turnos partidos</li>
+                            </ul>
+                        </div>
+                        <div style="font-size:10px; color:var(--tx-muted); text-align:center; margin-top:10px; padding-top:6px; border-top:1px solid var(--bd);">
+                            Control de Ingresos Laborales · Colombia
+                        </div>
+                    </div>
+                </div>
                 <button id="btnInstalarHeader" class="theme-btn btn-install-header"
                     aria-label="Instalar app o crear acceso directo" title="Instalar aplicación o crear acceso directo">
                     <span>📲</span> <span id="btnInstalarHeaderTxt">Instalar</span>
@@ -1904,11 +2550,12 @@
                     <input type="month" id="mes">
                 </div>
                 <div>
-                    <label>Período de Pago</label>
-                    <div class="q-toggle" role="group" aria-label="Quincena de pago">
+                    <label id="lblPeriodoPagoRes">Período de Pago</label>
+                    <div class="q-toggle" id="qToggleResumen" role="group" aria-label="Quincena de pago">
                         <button type="button" id="q1" class="on">1.ª Quincena</button>
                         <button type="button" id="q2">2.ª Quincena</button>
                     </div>
+                    <div class="mensual-pill" id="pillMensualResumen">📅 Pago Mensual (30 días)</div>
                 </div>
             </div>
 
@@ -2091,6 +2738,24 @@
                 </div>
             </div>
 
+            <!-- Importar Malla Laboral (Pantallazo Talma) -->
+            <div class="card malla-cta-card">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap">
+                    <div style="flex:1; min-width:190px">
+                        <div style="font-weight:700; font-size:13.5px; color:var(--tx)">📸 Cargar Malla Laboral (Pantallazo)</div>
+                        <div style="font-size:11.5px; color:var(--tx-muted)">Adjunta la malla del mes para cargar turnos (+9h 09m) y días libres (<strong>L</strong>).</div>
+                    </div>
+                    <div style="display:flex; gap:6px">
+                        <button type="button" class="btn btn-primary" id="btnAdjuntarMallaRapido" style="width:auto; padding:7px 12px; font-size:12.5px">
+                            📎 Adjuntar
+                        </button>
+                        <button type="button" class="btn btn-secondary" id="btnAbrirMalla" style="padding:7px 10px; font-size:12.5px" title="Abrir lector de malla / pegar Ctrl+V">
+                            🖼️ Lector
+                        </button>
+                    </div>
+                </div>
+            </div>
+
             <div class="card">
                 <div class="card-title">
                     <span>Calendario de Turnos</span>
@@ -2247,11 +2912,12 @@
                     <input type="month" id="mesDetalles">
                 </div>
                 <div>
-                    <label>Período de Detalles</label>
-                    <div class="q-toggle" role="group" aria-label="Quincena de detalles">
-                        <button type="button" id="q1Detalles" class="on">1.ª Quincena</button>
-                        <button type="button" id="q2Detalles">2.ª Quincena</button>
+                    <label id="lblPeriodoDet">Período de Detalles</label>
+                    <div class="q-toggle" id="qToggleDetalles" role="group" aria-label="Quincena de detalles">
+                        <button type="button" id="q1Detalles" class="on">1.ª Q (1–15)</button>
+                        <button type="button" id="q2Detalles">2.ª Q (16–30)</button>
                     </div>
+                    <div class="mensual-pill" id="pillMensualDetalles">📅 Mes Completo (1–30/31)</div>
                 </div>
             </div>
 
@@ -2269,6 +2935,11 @@
                     style="display:flex; justify-content:space-between; font-size:14px; font-weight:700; padding-top:10px; border-top:1px solid var(--bd)">
                     <span>Total recargos</span>
                     <span id="recTotal">$0</span>
+                </div>
+                <div class="btn-row" style="margin-top:12px; margin-bottom:0">
+                    <button type="button" class="btn btn-secondary" id="btnImprimirDetalles" style="width:100%">
+                        🖨️ Imprimir Desprendible de este corte (PDF)
+                    </button>
                 </div>
             </div>
 
@@ -2512,19 +3183,36 @@
             <!-- Fechas de Corte de la Empresa -->
             <div class="card" id="cardFechasCorte">
                 <div class="card-title">
-                    <span>Fechas de Corte de la Empresa</span>
+                    <span>Modalidad de Pago y Fechas de Corte</span>
                     <span id="badgeDominicalAuto" class="badge badge-ok">Recargo Dom. Auto</span>
                 </div>
                 <div class="form-grid">
                     <div style="grid-column: span 2">
+                        <label for="frecuenciaPago">Frecuencia de pago de la empresa</label>
+                        <select id="frecuenciaPago">
+                            <option value="quincenal">Quincenal (2 pagos al mes · 1–15 y 16–30 · Talma / estándar)</option>
+                            <option value="mensual">Mensual (1 solo pago al mes · 30 días · Otra empresa)</option>
+                        </select>
+                    </div>
+                    <div style="grid-column: span 2">
                         <label for="modoCorteHoras">¿Cómo maneja tu empresa el corte de horas extras y recargos?</label>
                         <select id="modoCorteHoras">
-                            <option value="vencida">Quincena vencida (las horas se pagan en la siguiente quincena)
-                            </option>
-                            <option value="actual">Quincena corriente (las horas se pagan en la misma quincena)</option>
-                            <option value="personalizada">Corte desfasado personalizado (ej. del 24 al 9 y del 10 al 23)
-                            </option>
+                            <option value="vencida">Período vencido (Talma: 1–15 se paga el 30, 16–30 se paga el 15)</option>
+                            <option value="actual">Período corriente (1–15 en 1.ª Q y 16–30 en 2.ª Q / mes actual)</option>
+                            <option value="personalizada">Corte desfasado personalizado (ej. del 24 al 9 y del 10 al 23)</option>
                         </select>
+                    </div>
+                    <div style="grid-column: span 2; background:var(--card-muted); border:1px solid var(--bd); border-radius:8px; padding:10px 12px">
+                        <label class="chk-container" style="margin:0 0 8px; font-size:12.5px">
+                            <input type="checkbox" id="chkFestivoSinComp" checked>
+                            <span><strong>Liquidar festivos oficiales como Sin Compensar (1.90 / 2.25 · Regla Talma)</strong></span>
+                        </label>
+                        <div style="font-size:11.5px; color:var(--tx-muted); margin-bottom:8px">
+                            Los domingos se liquidan como compensados (0.90 / 1.25) y los festivos oficiales como sin compensar (1.90 / 2.25). También puedes cambiar cualquier día puntual desde el zoom del turno.
+                        </div>
+                        <button type="button" class="btn btn-secondary" id="btnPresetTalmaCorte" style="font-size:11.5px; padding:5px 10px">
+                            🏢 Aplicar configuración estándar Talma (Quincenal · 1–15 / 16–30 · Festivos 1.90/2.25)
+                        </button>
                     </div>
 
                     <!-- Panel de corte personalizado -->
@@ -2987,6 +3675,7 @@
                         <div class="zoom-day-name" id="zoomDayName">Miércoles</div>
                         <div class="zoom-month-year" id="zoomMonthYear">Octubre de 2026</div>
                         <div class="zoom-extra-note" id="zoomExtraNote" style="display:none"></div>
+                        <div class="zoom-badges-row" id="zoomBadgesRow" style="display:none"></div>
                     </div>
                 </div>
                 <div class="zoom-shift-hero" id="zoomShiftHero">13:00-22:09</div>
@@ -3025,10 +3714,41 @@
                 <div id="zoomNovedadContent" style="display:none; padding:4px 0"></div>
             </div>
 
-            <!-- Tarjeta 3: Liquidación de Recargos y Horas Extras (si aplica) -->
+            <!-- Tarjeta 3: Liquidación de Recargos y Horas Extras (Estilo Devengado $) -->
             <div class="zoom-breakdown-card" id="zoomBreakdownCard">
-                <div class="zoom-breakdown-title" id="zoomBreakdownTitle">Liquidación de Recargos y Horas</div>
-                <div class="zoom-chips" id="zoomChipsContainer"></div>
+                <div class="zoom-breakdown-header">
+                    <div class="zoom-breakdown-title" id="zoomBreakdownTitle">Liquidación de Recargos y Horas</div>
+                    <div class="zoom-devengado-total" id="zoomDevengadoTotal">$0</div>
+                </div>
+                <div class="zoom-breakdown-list" id="zoomChipsContainer"></div>
+            </div>
+
+            <!-- Tarjeta 4: Ajuste Rápido por Horas Extra (Guarda Automático) -->
+            <div class="zoom-extras-card" id="zoomQuickExtrasBox" style="display:none">
+                <div class="zoom-extras-head">
+                    <span class="zoom-extras-title">⚡ Horas extra rápidas</span>
+                    <span class="zoom-extras-autosave">Guarda automático</span>
+                </div>
+                <div class="zoom-extras-grid" id="zoomQuickExtrasGrid">
+                    <button type="button" class="zoom-extra-btn" data-extra-mins="0" id="btnZoomExtraBase">9:09 base</button>
+                    <button type="button" class="zoom-extra-btn" data-extra-mins="30">+30 min</button>
+                    <button type="button" class="zoom-extra-btn" data-extra-mins="60">+1 hora</button>
+                    <button type="button" class="zoom-extra-btn" data-extra-mins="90">+1h 30m</button>
+                    <button type="button" class="zoom-extra-btn" data-extra-mins="120">+2 horas</button>
+                </div>
+            </div>
+
+            <!-- Tarjeta 5: Compensado vs Sin Compensar (visible en domingos / festivos) -->
+            <div class="zoom-comp-card" id="zoomCompBox" style="display:none">
+                <div class="zoom-extras-head">
+                    <span class="zoom-extras-title">📅 Liquidación Dom / Festivo</span>
+                    <span class="zoom-extras-autosave">Guarda automático</span>
+                </div>
+                <div class="zoom-comp-grid" id="zoomCompGrid">
+                    <button type="button" class="zoom-comp-btn" data-comp-mode="auto">Auto (Talma)</button>
+                    <button type="button" class="zoom-comp-btn" data-comp-mode="comp">Comp. (0.90/1.25)</button>
+                    <button type="button" class="zoom-comp-btn" data-comp-mode="sincomp">Sin comp. (1.90/2.25)</button>
+                </div>
             </div>
 
             <!-- Botones de Acción -->
@@ -3042,6 +3762,86 @@
                 <button type="button" class="btn btn-primary" id="btnZoomCerrar" style="flex:1; min-width:100px">
                     ✕ Cerrar
                 </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL IMPORTAR MALLA LABORAL (TALMA OCR v4) ================= -->
+    <div class="modal-backdrop" id="modalMalla" role="dialog" aria-modal="true" aria-label="Leer Malla Laboral">
+        <div class="modal-card" style="max-width:560px; max-height:92vh; overflow-y:auto">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
+                <div style="font-weight:700; font-size:16px">📸 Leer Malla Laboral (Talma)</div>
+                <button type="button" class="btn-delete-icon" id="modalMallaCerrarX" aria-label="Cerrar" style="color:var(--tx-muted)">✕</button>
+            </div>
+
+            <p style="font-size:12.5px; color:var(--tx-muted); margin-bottom:10px">
+                Adjunta el pantallazo de <strong>tuexperiencia.talma.com.co</strong> (o pégalo con <code>Ctrl+V</code>).
+                Soporta vista móvil y vista web (<code>DLDE</code>, <code>ARAA</code>, <code>ARZ3</code>, tarjetas celestes y bloques verdes <strong>L</strong>).
+            </p>
+
+            <div class="form-grid" style="margin-bottom:10px">
+                <div>
+                    <label for="mallaMes">Mes de la malla</label>
+                    <input type="month" id="mallaMes">
+                </div>
+                <div>
+                    <label for="mallaDuracion">Duración turno (hh:mm o h)</label>
+                    <input type="text" id="mallaDuracion" value="9:09" placeholder="9:09 o 9.15">
+                </div>
+            </div>
+
+            <div class="drop-zone-malla" id="dropZoneMalla">
+                <div style="font-size:26px; margin-bottom:4px">📎🖼️</div>
+                <div style="font-weight:700; font-size:13.5px; color:var(--primary-text)" id="dropZoneLabel">Toca aquí para adjuntar el pantallazo de tu malla</div>
+                <div style="font-size:11.5px; color:var(--tx-muted); margin-top:2px">JPG, PNG, WebP · Arrastra aquí o pega con Ctrl+V</div>
+                <input type="file" id="inputFileMalla" accept="image/*" style="display:none">
+            </div>
+
+            <details class="malla-preview-details" id="mallaPreviewDetails" style="display:none">
+                <summary>👁️ Ver pantallazo adjunto para comparar</summary>
+                <img id="mallaImgPreview" class="malla-preview-img" alt="Vista previa de la malla laboral">
+            </details>
+
+            <div id="mallaAvisoMes" class="malla-warn-box" style="display:none"></div>
+
+            <div id="mallaOcrEstado" style="display:none; background:var(--card-muted); padding:10px; border-radius:8px; margin-bottom:10px; font-size:12.5px; border:1px solid var(--bd)">
+                <div style="display:flex; justify-content:space-between; font-weight:600">
+                    <span id="mallaOcrTexto">Analizando imagen...</span>
+                    <span id="mallaOcrPct">0%</span>
+                </div>
+                <div class="ocr-progress-bar"><div class="ocr-progress-fill" id="mallaOcrFill"></div></div>
+            </div>
+
+            <div id="mallaResultadosBox" style="display:none">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px">
+                    <span style="font-weight:700; font-size:13px" id="mallaResumenDetectado">Días detectados</span>
+                    <button type="button" class="btn btn-secondary" id="btnRecalcularSalidasMalla" style="font-size:11.5px; padding:4px 9px">🔄 Recalcular salidas</button>
+                </div>
+
+                <div class="malla-tabla-wrap">
+                    <table class="malla-tabla">
+                        <thead>
+                            <tr>
+                                <th style="width:48px">Día</th>
+                                <th style="width:104px">Tipo</th>
+                                <th style="width:86px">Entrada</th>
+                                <th style="width:86px">Salida</th>
+                                <th>Puesto / Nota</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mallaTablaBody"></tbody>
+                    </table>
+                </div>
+
+                <label class="chk-container" style="margin:6px 0 10px; font-size:12px">
+                    <input type="checkbox" id="chkMallaReemplazar" checked>
+                    <span>Reemplazar registros existentes en los días seleccionados</span>
+                </label>
+
+                <div style="display:flex; gap:8px">
+                    <button type="button" class="btn btn-secondary" id="modalMallaCancelar" style="flex:1">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="btnConfirmarImportMalla" style="flex:2">✅ Guardar Malla en Calendario</button>
+                </div>
             </div>
         </div>
     </div>
@@ -3215,6 +4015,9 @@
     <!-- Toast flotante de notificación -->
     <div id="toast" role="status">Mensaje</div>
 
+    <!-- Contenedor exclusivo para impresión / PDF (Formato Volante Oficial) -->
+    <div id="printVolante" aria-hidden="true"></div>
+
     <!-- ================= LÓGICA JAVASCRIPT ================= -->
     <script>
         // ===== Robustez al abrir la app =====
@@ -3274,7 +4077,7 @@
         // Autor Oficial: William Gómez (@WilliamGomez27)
         // =============================================================
         const AUTOR_OFICIAL = "William Gomez";
-        const REPO_OFICIAL = "WilliamGomez27/Control_ingresos_Nomina";
+        const REPO_OFICIAL = "WilliamGomez27/Control_Ingresos_Nomina";
         const LIC_SECRET = "WG-NOMINA-2026-TALMA-PROTECT-KEY-9281";
         const MASTER_DEV_KEY = "WG-TALMA-2026-DEV";
         const PIN_ADMIN_AUTOR = "2727";
@@ -3300,7 +4103,7 @@
 
         function generarDeviceId() {
             try {
-                let devId = localStorage.getItem("app_device_id");
+                let devId = LS.getItem("app_device_id");
                 if (devId && /^TLM-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(devId)) return devId;
 
                 const raw = [
@@ -3321,7 +4124,7 @@
                 const p1 = Math.abs(h1).toString(16).toUpperCase().padStart(4, "0").slice(0, 4);
                 const p2 = Math.abs(h2).toString(16).toUpperCase().padStart(4, "0").slice(0, 4);
                 devId = `TLM-${p1}-${p2}`;
-                localStorage.setItem("app_device_id", devId);
+                LS.setItem("app_device_id", devId);
                 return devId;
             } catch (_) {
                 return "TLM-8492-AX7K";
@@ -3355,7 +4158,7 @@
         function estaLicenciaActiva() {
             if (typeof window !== "undefined" && window.__IS_TEST_ENV__) return true;
             try {
-                if (localStorage.getItem("app_licencia_activa") === "true") return true;
+                if (LS.getItem("app_licencia_activa") === "true") return true;
             } catch (_) { }
             return false;
         }
@@ -3447,8 +4250,10 @@
                 ["he_diurna_fest", `Extra diurna festiva (+${25 + domPct}%)`, 0.25 + dom, 1],
                 ["he_nocturna_fest", `Extra nocturna festiva (+${75 + domPct}%)`, 0.75 + dom, 1],
                 ["rec_nocturno", "Recargo nocturno (+35%)", 0.35, 0],
-                ["rec_festivo", `Recargo dominical/festivo (+${domPct}%)`, dom, 0],
-                ["rec_noct_fest", `Recargo nocturno festivo (+${35 + domPct}%)`, 0.35 + dom, 0]
+                ["rec_festivo", `Dominical/festivo comp. (+${domPct}%)`, dom, 0],
+                ["rec_festivo_sc", `Festivo/dom sin comp. (+${100 + domPct}%)`, 1 + dom, 0],
+                ["rec_noct_fest", `Dom/fest noct. comp. (+${35 + domPct}%)`, 0.35 + dom, 0],
+                ["rec_noct_fest_sc", `Dom/fest noct. sin comp. (+${135 + domPct}%)`, 1.35 + dom, 0]
             ];
         }
 
@@ -3485,6 +4290,8 @@
             diasSemana: 5, // Días de turno por semana (5 o 6 días)
             noc: 20,
             div: 210,
+            frecuenciaPago: "quincenal",
+            festivoSinComp: true,
             modoCorte: "vencida",
             corte1Ini: 24,
             corte1Fin: 9,
@@ -3548,7 +4355,24 @@
         const prev = (m, q) => (q === 2 ? [m, 1] : [mover(m, -1), 2]);
         const sig = (m, q) => (q === 1 ? [m, 2] : [mover(m, 1), 1]);
         const ult = (y, n) => (n === 2 ? new Date(y, 2, 0).getDate() : 30);
-        const etiqPago = (m, q) => (q === 1 ? "1.ª Quincena" : "2.ª Quincena") + " de " + MES[ym(m)[1] - 1];
+        const esPagoMensual = () => Boolean(S && S.cfg && S.cfg.frecuenciaPago === "mensual");
+        const etiqPago = (m, q) => esPagoMensual()
+            ? ("Mes de " + MES[ym(m)[1] - 1])
+            : ((q === 1 ? "1.ª Quincena" : "2.ª Quincena") + " de " + MES[ym(m)[1] - 1]);
+
+        // Rango calendario natural exacto: 1 al 15, 16 al 30/31, o 1 al 30/31 en pago mensual
+        function getRangoNatural(m, q, forzarMensual = null) {
+            const [y, n] = ym(m);
+            const u = new Date(y, n, 0).getDate();
+            const mensual = forzarMensual !== null ? forzarMensual : esPagoMensual();
+            if (mensual) {
+                return { fIni: m + "-01", fFin: m + "-" + p2(u), textoCorte: `1 al ${u} de ${MES[n - 1]}` };
+            }
+            if (q === 1) {
+                return { fIni: m + "-01", fFin: m + "-15", textoCorte: `1 al 15 de ${MES[n - 1]}` };
+            }
+            return { fIni: m + "-16", fFin: m + "-" + p2(u), textoCorte: `16 al ${u} de ${MES[n - 1]}` };
+        }
         const etiq = (m, q) => etiqPago(m, q);
         const fecha = (m, q) => etiqPago(m, q);
         const K = (m, q) => m + "-" + q;
@@ -3559,6 +4383,35 @@
             const [y, n] = ym(m);
             const modo = (S.cfg && S.cfg.modoCorte) || "vencida";
             let fIni, fFin, textoCorte;
+
+            if (esPagoMensual()) {
+                if (modo === "personalizada") {
+                    const c1Ini = (S.cfg && S.cfg.corte1Ini) || 24;
+                    const c2Fin = (S.cfg && S.cfg.corte2Fin) || 23;
+                    const prevM = mover(m, -1);
+                    const [py, pm] = ym(prevM);
+                    const uPrev = new Date(py, pm, 0).getDate();
+                    const dIniReal = Math.min(c1Ini, uPrev);
+                    const uCur = new Date(y, n, 0).getDate();
+                    const dFinReal = Math.min(c2Fin, uCur);
+                    fIni = prevM + "-" + p2(dIniReal);
+                    fFin = m + "-" + p2(dFinReal);
+                    textoCorte = `${dIniReal} de ${MES[pm - 1].slice(0, 3)} al ${dFinReal} de ${MES[n - 1].slice(0, 3)}`;
+                } else if (modo === "actual") {
+                    const u = new Date(y, n, 0).getDate();
+                    fIni = m + "-01";
+                    fFin = m + "-" + p2(u);
+                    textoCorte = `1 al ${u} de ${MES[n - 1]}`;
+                } else {
+                    const prevM = mover(m, -1);
+                    const [py, pm] = ym(prevM);
+                    const uPrev = new Date(py, pm, 0).getDate();
+                    fIni = prevM + "-01";
+                    fFin = prevM + "-" + p2(uPrev);
+                    textoCorte = `1 al ${uPrev} de ${MES[pm - 1]}`;
+                }
+                return { fIni, fFin, textoCorte };
+            }
 
             if (modo === "personalizada") {
                 const c1Ini = (S.cfg && S.cfg.corte1Ini) || 24;
@@ -3678,15 +4531,17 @@
         function sanearCfg(c) {
             c = c && typeof c === "object" ? c : {};
             const modo = ["vencida", "actual", "personalizada"].includes(c.modoCorte) ? c.modoCorte : CFG_DEF.modoCorte;
-            const fechaIng = (typeof c.fechaIngreso === "string" && /^\d{4}-\d{2}-\d{2}$/.test(c.fechaIngreso)) ? c.fechaIngreso : "";
+            const fechaIng = (typeof c.fechaIngreso === "string" && fechaValida(c.fechaIngreso)) ? c.fechaIngreso : "";
             return {
                 sal: Math.round(num(c.sal, 0, MAX_PESOS, CFG_DEF.sal)),
                 fechaIngreso: fechaIng,
-                turno: num(c.turno, 1, 16, CFG_DEF.turno),
+                turno: num(c.turno, 1, 24, CFG_DEF.turno),
                 desc: Math.round(num(c.desc, 0, 240, CFG_DEF.desc)),
                 diasSemana: [5, 6].includes(Number(c.diasSemana)) ? Number(c.diasSemana) : (CFG_DEF.diasSemana || 5),
                 noc: num(c.noc, 18, 22, CFG_DEF.noc),
                 div: DIVISORES.includes(Number(c.div)) ? Number(c.div) : CFG_DEF.div,
+                frecuenciaPago: c.frecuenciaPago === "mensual" ? "mensual" : "quincenal",
+                festivoSinComp: c.festivoSinComp !== false,
                 modoCorte: modo,
                 corte1Ini: Math.round(num(c.corte1Ini, 1, 31, CFG_DEF.corte1Ini)),
                 corte1Fin: Math.round(num(c.corte1Fin, 1, 31, CFG_DEF.corte1Fin)),
@@ -3731,7 +4586,7 @@
                     destino.dias = destino.dias.filter(x => x.f !== d.f);
                     if (tipo === "turno") {
                         if (!RX_HORA.test(d.e) || !RX_HORA.test(d.s) || d.e === d.s) { omitidos++; return; }
-                        destino.dias.push({ f: d.f, tipo: "turno", e: d.e, s: d.s });
+                        destino.dias.push({ f: d.f, tipo: "turno", e: d.e, s: d.s, ...(typeof d.nota === "string" && d.nota.trim() ? { nota: d.nota.trim().slice(0, 60) } : {}), ...(typeof d.sinComp === "boolean" ? { sinComp: d.sinComp } : {}) });
                     } else if (tipo === "descanso") {
                         destino.dias.push({ f: d.f, tipo: "descanso", nota: typeof d.nota === "string" ? d.nota.slice(0, 100) : "" });
                     } else if (tipo === "ausencia") {
@@ -3987,39 +4842,72 @@
             };
         }
 
-        // Devengado salarial de un pago: salario quincenal ajustado por novedades + extras/recargos (según rango de corte) + bonificación del pago
-        function devengo(m, q) {
+        // Obtiene los datos monetarios/manuales de un pago (en modo mensual consolida ambos registros del mes sin perder datos)
+        function obtenerRegistroPago(m, q) {
+            if (!esPagoMensual()) {
+                return S.q[K(m, q)] || { h: {}, otras: 0, bono: 0, dedDetalle: {}, dias: [] };
+            }
+            const r1 = S.q[K(m, 1)] || {};
+            const r2 = S.q[K(m, 2)] || {};
+            const h = { ...(r1.h || {}) };
+            Object.keys(r2.h || {}).forEach(k => { h[k] = (h[k] || 0) + (r2.h[k] || 0); });
+            const d1 = r1.dedDetalle || (r1.otras ? { varias: r1.otras } : {});
+            const d2 = r2.dedDetalle || (r2.otras ? { varias: r2.otras } : {});
+            const dedDetalle = {
+                fondo: (Number(d1.fondo) || 0) + (Number(d2.fondo) || 0),
+                sindicato: (Number(d1.sindicato) || 0) + (Number(d2.sindicato) || 0),
+                prestamo: (Number(d1.prestamo) || 0) + (Number(d2.prestamo) || 0),
+                seguro: (Number(d1.seguro) || 0) + (Number(d2.seguro) || 0),
+                retefuente: (Number(d1.retefuente) || 0) + (Number(d2.retefuente) || 0),
+                varias: (Number(d1.varias) || 0) + (Number(d2.varias) || 0),
+                notaVarias: d1.notaVarias || d2.notaVarias || ""
+            };
+            return {
+                h,
+                bono: (r1.bono || 0) + (r2.bono || 0),
+                otras: (r1.otras || 0) + (r2.otras || 0),
+                dedDetalle,
+                dias: [...(r1.dias || []), ...(r2.dias || [])]
+            };
+        }
+
+        // Devengado salarial de un pago (soporta Quincenal y Mensual, y rango de corte opcional para el desprendible)
+        function devengo(m, q, rangoOverride = null, horasManualesOverride = null) {
             const sal = S.cfg.sal;
-            const rango = getRangoCorte(m, q);
-            const r = S.q[K(m, q)] || {};
-            const horasManuales = r.h || {};
+            const mensual = esPagoMensual();
+            const rango = rangoOverride || getRangoCorte(m, q);
+            const r = obtenerRegistroPago(m, q);
+            const horasManuales = horasManualesOverride !== null ? horasManualesOverride : (r.h || {});
             const horasTotales = totRango(rango.fIni, rango.fFin, horasManuales);
             const e = ev(sal, horasTotales, m);
             const aj = calcularAjustesNovedades(m, q, rango.fIni, rango.fFin);
-            const salNominal = sal / 2;
+            const salNominal = mensual ? Math.floor(sal) : Math.floor(sal / 2);
             const salAjustado = Math.max(0, salNominal - aj.totalDescSalario);
             return {
                 e,
                 bono: r.bono || 0,
                 aj,
                 rango,
+                horasTotales,
                 otras: r.otras || 0,
                 dedDetalle: r.dedDetalle || (r.otras ? { varias: r.otras } : {}),
                 salNominal,
                 salAjustado,
+                diasBase: mensual ? 30 : 15,
                 descPeriodoHoras: `Corte del ${rango.textoCorte}`,
                 base: salAjustado + e.ex + e.rc + (r.bono || 0)
             };
         }
 
-        // Liquidación completa del pago (m, q)
-        function liquidar(m, q) {
+        // Liquidación completa del pago (m, q), con rango opcional para desprendible 1-15 / 16-30
+        function liquidar(m, q, rangoOverride = null, horasManualesOverride = null) {
             const sal = S.cfg.sal;
-            const d = devengo(m, q);
-            const ibcMes = devengo(m, 1).base + devengo(m, 2).base; // IBC del mes = ambos pagos del mes
+            const mensual = esPagoMensual();
+            const d = devengo(m, q, rangoOverride, horasManualesOverride);
+            const ibcMes = mensual ? d.base : (devengo(m, 1).base + devengo(m, 2).base);
             const tfsp = tasaFSP(ibcMes);
             const ap = sal <= 2 * SMMLV;
-            const axNominal = ap ? Math.round(AUX / 2) : 0;
+            const axNominal = ap ? (mensual ? Math.round(AUX) : Math.round(AUX / 2)) : 0;
             const ax = ap ? Math.max(0, axNominal - d.aj.totalDescAux) : 0;
             const sa = Math.floor(d.base * 0.04);
             const pe = Math.floor(d.base * 0.04);
@@ -4030,6 +4918,9 @@
                 base: d.base,
                 salNominal: d.salNominal,
                 salAjustado: d.salAjustado,
+                diasBase: d.diasBase,
+                rango: d.rango,
+                horasTotales: d.horasTotales,
                 aj: d.aj,
                 bono: d.bono,
                 ax,
@@ -4058,10 +4949,10 @@
             let b = sh * 60 + sm;
             if (b <= a) b += 1440; // cruce de medianoche
 
-            const h = {};
-            const NS = (S.cfg.noc > 0 ? S.cfg.noc : 20) * 60;
-            const TM = (S.cfg.turno > 0 ? S.cfg.turno : 9.15) * 60;
-            let n = 0, od = 0;
+            const minsMap = {};
+            const NS = Math.round((S.cfg.noc > 0 ? S.cfg.noc : 20) * 60);
+            const TM = Math.round((S.cfg.turno > 0 ? S.cfg.turno : 9.15) * 60);
+            let n = 0, odMins = 0;
 
             for (let t = a; t < b; t++) {
                 const diaExtra = Math.floor(t / 1440);
@@ -4073,27 +4964,44 @@
                 const esDom = curDate.getDay() === 0;
                 const esFestivoAuto = Boolean(esFestivoColombia(curDateStr));
                 const fe = esDom || esFestivoAuto;
+                // Regla Talma: festivos oficiales se liquidan sin compensar (1.90 / 2.25) salvo anulación individual en d.sinComp
+                const usarSinComp = d.sinComp === true
+                    ? true
+                    : (d.sinComp === false ? false : (esFestivoAuto && S.cfg.festivoSinComp !== false));
 
                 const no = mm >= NS || mm < 360; // 360 min = 6:00 a.m.
                 const ex = n >= TM;
                 n++;
 
-                const k = ex
-                    ? (no ? (fe ? "he_nocturna_fest" : "he_nocturna") : (fe ? "he_diurna_fest" : "he_diurna"))
-                    : (no ? (fe ? "rec_noct_fest" : "rec_nocturno") : (fe ? "rec_festivo" : null));
+                let k = null;
+                if (ex) {
+                    k = no ? (fe ? "he_nocturna_fest" : "he_nocturna") : (fe ? "he_diurna_fest" : "he_diurna");
+                } else if (fe) {
+                    k = usarSinComp
+                        ? (no ? "rec_noct_fest_sc" : "rec_festivo_sc")
+                        : (no ? "rec_noct_fest" : "rec_festivo");
+                } else if (no) {
+                    k = "rec_nocturno";
+                }
 
-                if (k) h[k] = (h[k] || 0) + 1 / 60;
-                else od += 1 / 60;
+                if (k) minsMap[k] = (minsMap[k] || 0) + 1;
+                else odMins += 1;
             }
 
-            let r = (S.cfg.desc >= 0 ? S.cfg.desc : 30) / 60;
-            r -= Math.min(od, r);
-            ["rec_nocturno", "rec_festivo", "rec_noct_fest"].forEach(k => {
-                if (r > 1e-9 && h[k]) {
-                    const z = Math.min(h[k], r);
-                    h[k] -= z;
-                    r -= z;
+            // Descuento del break en minutos enteros para evitar residuos de punto flotante
+            let rMins = Math.round(S.cfg.desc >= 0 ? S.cfg.desc : 30);
+            rMins -= Math.min(odMins, rMins);
+            ["rec_nocturno", "rec_festivo", "rec_noct_fest", "rec_festivo_sc", "rec_noct_fest_sc"].forEach(k => {
+                if (rMins > 0 && minsMap[k]) {
+                    const z = Math.min(minsMap[k], rMins);
+                    minsMap[k] -= z;
+                    rMins -= z;
                 }
+            });
+
+            const h = {};
+            Object.keys(minsMap).forEach(k => {
+                if (minsMap[k] > 0) h[k] = minsMap[k] / 60;
             });
 
             return { h, total: (b - a) / 60 };
@@ -4165,10 +5073,15 @@
 
             R = liquidar(M, Q);
 
-            $("cap-fecha").textContent = "Pago de la " + etiqPago(M, Q);
+            const mensual = esPagoMensual();
+            $("cap-fecha").textContent = mensual ? ("Pago Mensual · " + MES[ym(M)[1] - 1]) : ("Pago de la " + etiqPago(M, Q));
             $("neto").textContent = cop(R.neto);
 
             $("prox").textContent = "Turnos liquidados: " + R.descPeriodoHoras + " (" + cop(R.e.ex + R.e.rc) + " en horas y recargos)";
+
+            if ($("qToggleResumen")) $("qToggleResumen").style.display = mensual ? "none" : "grid";
+            if ($("pillMensualResumen")) $("pillMensualResumen").style.display = mensual ? "flex" : "none";
+            if ($("lblPeriodoPagoRes")) $("lblPeriodoPagoRes").textContent = mensual ? "Modalidad de Pago" : "Período de Pago";
 
             $("q1").textContent = "1.ª Quincena";
             $("q2").textContent = "2.ª Quincena";
@@ -4224,7 +5137,6 @@
             let t, x;
 
             if (sel === "base") {
-                t = "Salario quincenal ordinario";
                 let detalleAjustes = "";
                 if (R.aj && R.aj.nDescansos > 0) {
                     detalleAjustes += `\n• Días de descanso: ${R.aj.nDescansos} (remunerados al 100%, sin deducción).`;
@@ -4238,7 +5150,8 @@
                 if (R.aj && R.aj.totalDescSalario > 0) {
                     detalleAjustes += `\n• Total ajuste por novedades: -${cop(R.aj.totalDescSalario)} → Salario liquidado: ${cop(R.salAjustado)}.`;
                 }
-                x = "Salario quincenal nominal: " + cop(sal / 2) + " (mitad de " + cop(sal) + "/mes)."
+                t = mensual ? "Salario mensual ordinario" : "Salario quincenal ordinario";
+                x = (mensual ? ("Salario mensual nominal: " + cop(R.salNominal) + " (30 días).") : ("Salario quincenal nominal: " + cop(R.salNominal) + " (mitad de " + cop(sal) + "/mes)."))
                     + detalleAjustes + "\n\n"
                     + "• Valor de tu hora ordinaria: " + cop(R.e.vh) + " (salario ÷ " + divisorActual() + " h/mes).\n"
                     + "• Salario mínimo legal (2026): " + cop(SMMLV)
@@ -4248,24 +5161,29 @@
                 t = "Horas extra liquidadas";
                 const domTasa = Math.round(getTasaDominical(M) * 100);
                 const modo = (S.cfg && S.cfg.modoCorte) || "vencida";
-                const infoPeriodo = modo === "actual"
-                    ? "Quincena corriente: en este pago se cobran las horas laboradas en este mismo período (" + etiq(M, Q) + ").\n"
-                    : "Quincena vencida: en este pago se cobran las horas laboradas en " + pl + ".\n";
+                const infoPeriodo = modo === "personalizada"
+                    ? "Corte personalizado (" + R.descPeriodoHoras + ").\n"
+                    : (modo === "actual"
+                        ? (mensual ? "Mes corriente: en este pago se cobran las horas laboradas en " : "Quincena corriente: en este pago se cobran las horas laboradas en este mismo período (") + etiq(M, Q) + (mensual ? ".\n" : ").\n")
+                        : (mensual ? "Mes vencido: en este pago se cobran las horas laboradas en " + MES[ym(mover(M, -1))[1] - 1] + ".\n" : "Quincena vencida: en este pago se cobran las horas laboradas en " + pl + ".\n"));
                 x = infoPeriodo
                     + `Diurna +25%, nocturna +75%; en dominical o festivo se suma el ${domTasa}% (autodetectado según año ${M.slice(0, 4)}).\n\n`
-                    + lin(R.e.de, "No hay horas extra registradas en esa quincena.");
+                    + lin(R.e.de, "No hay horas extra registradas en este corte.");
             } else if (sel === "recargo") {
                 t = "Recargos liquidados";
                 const nocHora = S.cfg.noc > 0 ? S.cfg.noc : 20;
+                const nocStr = p2(Math.floor(nocHora)) + ":" + p2(Math.round((nocHora % 1) * 60));
                 const domTasa = Math.round(getTasaDominical(M) * 100);
                 const modo = (S.cfg && S.cfg.modoCorte) || "vencida";
-                const infoPeriodo = modo === "actual"
-                    ? "Quincena corriente: en este pago se cobran los recargos de este mismo período (" + etiq(M, Q) + ").\n"
-                    : "Quincena vencida: en este pago se cobran los recargos de " + pl + ".\n";
+                const infoPeriodo = modo === "personalizada"
+                    ? "Corte personalizado (" + R.descPeriodoHoras + ").\n"
+                    : (modo === "actual"
+                        ? (mensual ? "Mes corriente: en este pago se cobran los recargos de " : "Quincena corriente: en este pago se cobran los recargos de este mismo período (") + etiq(M, Q) + (mensual ? ".\n" : ").\n")
+                        : (mensual ? "Mes vencido: en este pago se cobran los recargos de " + MES[ym(mover(M, -1))[1] - 1] + ".\n" : "Quincena vencida: en este pago se cobran los recargos de " + pl + ".\n"));
                 x = infoPeriodo
-                    + "• Nocturno 35% (desde las " + nocHora + ":00 hasta las 6:00 a.m.).\n"
+                    + "• Nocturno 35% (desde las " + nocStr + " hasta las 6:00 a.m.).\n"
                     + `• Dominical y festivo ${domTasa}% (autodetectado según año ${M.slice(0, 4)} por ley).\n\n`
-                    + lin(R.e.dr, "No hay recargos registrados en esa quincena.");
+                    + lin(R.e.dr, "No hay recargos registrados en este corte.");
             } else if (sel === "aux") {
                 t = "Auxilio legal de transporte";
                 let descAuxTexto = "";
@@ -4342,8 +5260,10 @@
         function pintarRecargos() {
             const mTarget = (typeof M_det !== "undefined" && M_det) ? M_det : M;
             const qTarget = (typeof Q_det !== "undefined" && Q_det) ? Q_det : Q;
-            const rango = getRangoCorte(mTarget, qTarget);
-            const r = S.q[K(mTarget, qTarget)] || {};
+            const mensual = esPagoMensual();
+            // En Detalles SIEMPRE se liquida el corte natural exacto (1 al 15, 16 al 30/31, o mes completo en pago mensual)
+            const rango = getRangoNatural(mTarget, qTarget, mensual);
+            const r = obtenerRegistroPago(mTarget, qTarget);
             const hq = totRango(rango.fIni, rango.fFin, r.h || {});
             const eq = ev(S.cfg.sal, hq, mTarget);
             const tiposM = getTipos(mTarget);
@@ -4352,15 +5272,23 @@
                 const n = hq[t[0]] || 0;
                 if ($("h_" + t[0])) $("h_" + t[0]).value = rd(n) + " h";
                 if ($("v_" + t[0])) $("v_" + t[0]).textContent = cop(n * eq.vh * t[2]);
+                const lbl = $("lbl_" + t[0]);
+                if (lbl) lbl.textContent = t[1];
             });
-            if ($("recPeriodo")) $("recPeriodo").textContent = etiq(mTarget, qTarget);
-            if ($("recCobro")) $("recCobro").textContent = "Corte del " + rango.textoCorte;
+            if ($("qToggleDetalles")) $("qToggleDetalles").style.display = mensual ? "none" : "grid";
+            if ($("pillMensualDetalles")) $("pillMensualDetalles").style.display = mensual ? "flex" : "none";
+            if ($("recPeriodo")) $("recPeriodo").textContent = rango.textoCorte;
+            const modoCorte = (S.cfg && S.cfg.modoCorte) || "vencida";
+            const sgH = mensual ? [mover(mTarget, 1), 1] : sig(mTarget, qTarget);
+            const etqCobro = modoCorte === "personalizada"
+                ? "Según corte personalizado"
+                : (modoCorte === "actual" ? etiqPago(mTarget, qTarget) : etiqPago(sgH[0], sgH[1]));
+            if ($("recCobro")) $("recCobro").textContent = etqCobro;
             if ($("recTotal")) $("recTotal").textContent = cop(eq.rc);
-            if ($("horasPeriodo")) $("horasPeriodo").textContent = etiq(mTarget, qTarget);
-            if ($("horasCobro")) {
-                const modoCorte = (S.cfg && S.cfg.modoCorte) || "vencida";
-                const sgH = sig(mTarget, qTarget);
-                $("horasCobro").textContent = modoCorte === "actual" ? fecha(mTarget, qTarget) : fecha(sgH[0], sgH[1]);
+            if ($("horasPeriodo")) $("horasPeriodo").textContent = rango.textoCorte;
+            if ($("horasCobro")) $("horasCobro").textContent = etqCobro;
+            if ($("btnImprimirDetalles")) {
+                $("btnImprimirDetalles").textContent = `🖨️ Imprimir Desprendible (${rango.textoCorte})`;
             }
         }
 
@@ -4477,7 +5405,7 @@
 
             const result = [];
             manualList.forEach(t => {
-                if (t && t.e && t.s && !result.some(r => r.e === t.e && r.s === t.s)) {
+                if (t && RX_HORA.test(t.e || "") && RX_HORA.test(t.s || "") && t.e !== t.s && !result.some(r => r.e === t.e && r.s === t.s)) {
                     result.push({ e: t.e, s: t.s });
                 }
             });
@@ -4537,7 +5465,7 @@
                 const chip = document.createElement("button");
                 chip.type = "button";
                 chip.className = "chip-turno-frec";
-                chip.innerHTML = `<span>🕒 ${t.e} – ${t.s}</span>`;
+                chip.innerHTML = `<span>🕒 ${esc(t.e)} – ${esc(t.s)}</span>`;
                 chip.title = `Guardar turno ${t.e} – ${t.s} y avanzar al día siguiente en 1 toque`;
                 chip.onclick = () => {
                     if (regTipoActual !== "turno") cambiarTipoRegistro("turno");
@@ -4659,20 +5587,27 @@
             $("zoomMonthYear").textContent = `${nombreMes} de ${y}`;
 
             const extraEl = $("zoomExtraNote");
-            if (festName) {
-                extraEl.style.display = "block";
-                extraEl.textContent = "🎉 Festivo: " + festName;
-                extraEl.style.color = "var(--ok)";
-            } else if (esDom) {
-                extraEl.style.display = "block";
-                extraEl.textContent = "☀️ Domingo Remunerado";
-                extraEl.style.color = "var(--warn)";
-            } else if (d && d.nota) {
-                extraEl.style.display = "block";
-                extraEl.textContent = "Nota: " + d.nota;
-                extraEl.style.color = "#00a3e0";
-            } else {
-                extraEl.style.display = "none";
+            const badgesRowEl = $("zoomBadgesRow");
+            if (badgesRowEl) {
+                const badgesHtml = [];
+                if (festName) badgesHtml.push(`<span class="badge badge-ok">🎉 ${esc(festName)}</span>`);
+                else if (esDom) badgesHtml.push('<span class="badge badge-warn">☀️ Domingo</span>');
+                if (d && d.nota && (!d.tipo || d.tipo === "turno")) {
+                    badgesHtml.push(`<span class="badge" style="background:var(--card); border:1px solid var(--bd); color:var(--tx)">💼 ${esc(d.nota)}</span>`);
+                }
+                if (badgesHtml.length) {
+                    badgesRowEl.innerHTML = badgesHtml.join("");
+                    badgesRowEl.style.display = "flex";
+                    extraEl.style.display = "none";
+                } else if (d && d.nota) {
+                    badgesRowEl.style.display = "none";
+                    extraEl.style.display = "block";
+                    extraEl.textContent = "Nota: " + d.nota;
+                    extraEl.style.color = "#00a3e0";
+                } else {
+                    badgesRowEl.style.display = "none";
+                    extraEl.style.display = "none";
+                }
             }
 
             const heroEl = $("zoomShiftHero");
@@ -4708,19 +5643,64 @@
                 $("zoomBioSalida").textContent = d.s;
                 $("zoomBioSalidaLabel").textContent = "Marcación Biométrica";
 
-                // Desglose de horas / recargos
-                const chips = TIPOS.filter(t => calc.h[t[0]] > 0).map(t =>
-                    `<span class="zoom-chip"><strong>${t[1].split(" ")[0]}:</strong> ${rd(calc.h[t[0]])}h</span>`
-                );
+                // Desglose detallado en horas y pesos ($) del día (estilo v3)
+                const evDia = ev(S.cfg.sal, calc.h, fStr.slice(0, 7));
+                const totalExtraRec = Math.round(evDia.ex + evDia.rc);
+                const lineasDia = [...evDia.de, ...evDia.dr];
+                const totEl = $("zoomDevengadoTotal");
+                if (totEl) {
+                    totEl.textContent = totalExtraRec > 0 ? ("+" + cop(totalExtraRec)) : "Ordinario";
+                    totEl.style.color = totalExtraRec > 0 ? "#00a3e0" : "var(--tx-muted)";
+                }
 
-                if (chips.length > 0) {
-                    breakdownEl.style.display = "block";
-                    chipsEl.innerHTML = chips.join(" ");
+                breakdownEl.style.display = "block";
+                if (lineasDia.length > 0) {
+                    chipsEl.innerHTML = lineasDia.map(item =>
+                        `<div class="zoom-breakdown-row"><span>${esc(item[0])} (${rd(item[1])} h)</span><strong>${cop(item[2])}</strong></div>`
+                    ).join("");
                 } else {
-                    breakdownEl.style.display = "block";
-                    chipsEl.innerHTML = '<span class="zoom-chip" style="background:rgba(255,255,255,0.06); color:var(--tx-muted); border-color:var(--bd)">Jornada ordinaria sin recargos</span>';
+                    chipsEl.innerHTML = '<div style="font-size:12px; color:var(--tx-muted)">Jornada ordinaria sin recargos ni horas extra.</div>';
+                }
+
+                // Mostrar barra de ajuste rápido de horas extra y marcar el botón activo
+                const qBox = $("zoomQuickExtrasBox");
+                if (qBox) {
+                    const baseMins = Math.round((S.cfg.turno > 0 ? S.cfg.turno : 9.15) * 60);
+                    const extraActual = totMins - baseMins;
+                    const btnBase = $("btnZoomExtraBase");
+                    if (btnBase) btnBase.textContent = `${Math.floor(baseMins / 60)}:${p2(baseMins % 60)} base`;
+                    qBox.querySelectorAll(".zoom-extra-btn").forEach(btn => {
+                        const targetExtra = Number(btn.dataset.extraMins);
+                        btn.classList.toggle("active", Math.abs(extraActual - targetExtra) <= 1);
+                    });
+                    qBox.style.display = "block";
+                }
+
+                // Mostrar selector Compensado vs Sin Compensar si el turno toca domingo o festivo
+                const compBox = $("zoomCompBox");
+                if (compBox) {
+                    const tieneDomFest = Boolean(
+                        (calc.h.rec_festivo || 0) > 0 || (calc.h.rec_noct_fest || 0) > 0 ||
+                        (calc.h.rec_festivo_sc || 0) > 0 || (calc.h.rec_noct_fest_sc || 0) > 0 ||
+                        (calc.h.he_diurna_fest || 0) > 0 || (calc.h.he_nocturna_fest || 0) > 0 ||
+                        esDom || festName
+                    );
+                    compBox.style.display = tieneDomFest ? "block" : "none";
+                    if (tieneDomFest) {
+                        const domZoom = getTasaDominical(fStr);
+                        const btnComp = compBox.querySelector('[data-comp-mode="comp"]');
+                        const btnSinComp = compBox.querySelector('[data-comp-mode="sincomp"]');
+                        if (btnComp) btnComp.textContent = `Comp. (${domZoom.toFixed(2)}/${(domZoom + 0.35).toFixed(2)})`;
+                        if (btnSinComp) btnSinComp.textContent = `Sin comp. (${(1 + domZoom).toFixed(2)}/${(1.35 + domZoom).toFixed(2)})`;
+                        const modoActual = d.sinComp === true ? "sincomp" : (d.sinComp === false ? "comp" : "auto");
+                        compBox.querySelectorAll(".zoom-comp-btn").forEach(btn => {
+                            btn.classList.toggle("active", btn.dataset.compMode === modoActual);
+                        });
+                    }
                 }
             } else if (d && d.tipo === "descanso") {
+                if ($("zoomQuickExtrasBox")) $("zoomQuickExtrasBox").style.display = "none";
+                if ($("zoomCompBox")) $("zoomCompBox").style.display = "none";
                 heroEl.textContent = "Libre";
                 heroEl.style.display = "block";
                 $("zoomDistSectionTitle").textContent = "Distribución del día";
@@ -4737,6 +5717,8 @@
                 `;
                 breakdownEl.style.display = "none";
             } else if (d && d.tipo === "incapacidad") {
+                if ($("zoomQuickExtrasBox")) $("zoomQuickExtrasBox").style.display = "none";
+                if ($("zoomCompBox")) $("zoomCompBox").style.display = "none";
                 heroEl.textContent = `Inc. ${d.pct || 66.67}%`;
                 heroEl.style.display = "block";
                 $("zoomDistSectionTitle").textContent = "Distribución de la novedad";
@@ -4753,6 +5735,8 @@
                 `;
                 breakdownEl.style.display = "none";
             } else if (d && d.tipo === "ausencia") {
+                if ($("zoomQuickExtrasBox")) $("zoomQuickExtrasBox").style.display = "none";
+                if ($("zoomCompBox")) $("zoomCompBox").style.display = "none";
                 heroEl.textContent = "Ausente";
                 heroEl.style.display = "block";
                 $("zoomDistSectionTitle").textContent = "Distribución de la novedad";
@@ -4769,6 +5753,8 @@
                 `;
                 breakdownEl.style.display = "none";
             } else {
+                if ($("zoomQuickExtrasBox")) $("zoomQuickExtrasBox").style.display = "none";
+                if ($("zoomCompBox")) $("zoomCompBox").style.display = "none";
                 heroEl.textContent = "Disponible";
                 heroEl.style.display = "block";
                 $("zoomDistSectionTitle").textContent = "Estado del día";
@@ -4869,7 +5855,7 @@
                   <span>${Number(d.f.slice(8))} de ${MES[mo - 1].slice(0, 3)}</span>
                   ${esDom ? '<span class="badge badge-warn">Domingo</span>' : ''}
                   ${festName ? `<span class="badge badge-ok">${esc(festName)}</span>` : ''}
-                  <span class="badge" style="background:var(--card-muted); border:1px solid var(--bd)">💼 Turno</span>
+                  <span class="badge" style="background:var(--card-muted); border:1px solid var(--bd)">💼 ${d.nota ? esc(d.nota) : "Turno"}</span>
                 </div>
                 <div class="jornada-hours">
                   Horario: <strong>${esc(d.e)} – ${esc(d.s)}</strong> · Turno: <strong>${xH}h ${p2(xM)}m</strong> (${rd(x.total)} h)
@@ -5216,43 +6202,39 @@
 
             let extrasRecargosSemestre = 0;
             let quincenasRegSemestre = 0;
-            let diasLaboradosSemestre = 0;
 
             let extrasRecargosAño = 0;
             let quincenasRegAño = 0;
-            let diasLaboradosAño = 0;
 
-            // Revisar todas las quincenas del año considerando fecha de contratación
+            // Revisar períodos del año considerando fecha de contratación y modalidad (quincenal o mensual)
+            const mensualPrest = esPagoMensual();
             for (let m = 1; m <= 12; m++) {
                 const mKey = año + "-" + p2(m);
-                for (let q = 1; q <= 2; q++) {
-                    const fFinQ = { y: año, m: m, d: q === 1 ? 15 : 30 };
-                    // Si el trabajador aún no había ingresado al corte de esta quincena, omitir
+                const maxQ = mensualPrest ? 1 : 2;
+                for (let q = 1; q <= maxQ; q++) {
+                    const fFinQ = { y: año, m: m, d: (mensualPrest || q === 2) ? 30 : 15 };
+                    // Si el trabajador aún no había ingresado al corte de este período, omitir
                     if (fIng && compararFechas(fIng, fFinQ) > 0) continue;
 
-                    const k = K(mKey, q);
-                    const r = S.q[k];
+                    const r1 = S.q[K(mKey, 1)];
+                    const r2 = S.q[K(mKey, 2)];
                     const esSemestre = mesesSemestre.includes(m);
-                    const esPasadoOActual = m < mesNum || (m === mesNum && q <= qRef);
+                    const dev = devengo(mKey, q);
+                    const exRc = (dev.e.ex || 0) + (dev.e.rc || 0) + (dev.bono || 0);
+                    const diasCorte = dev.aj ? (dev.aj.nTurnos + dev.aj.nDescansos + dev.aj.nAusencias + dev.aj.nIncapacidades) : 0;
+                    const tieneManuales = mensualPrest
+                        ? Boolean((r1 && (r1.bono > 0 || Object.values(r1.h || {}).some(v => v > 0)))
+                            || (r2 && (r2.bono > 0 || Object.values(r2.h || {}).some(v => v > 0))))
+                        : Boolean(S.q[K(mKey, q)] && (S.q[K(mKey, q)].bono > 0 || Object.values(S.q[K(mKey, q)].h || {}).some(v => v > 0)));
 
-                    if (r) {
-                        const dev = devengo(mKey, q);
-                        const exRc = (dev.e.ex || 0) + (dev.e.rc || 0) + (dev.bono || 0);
-                        const diasDescontar = (dev.aj && dev.aj.nAusencias) || 0;
-                        const diasEfectivos = Math.max(0, 15 - diasDescontar);
-
+                    if (diasCorte > 0 || tieneManuales) {
                         extrasRecargosAño += exRc;
                         quincenasRegAño++;
-                        diasLaboradosAño += diasEfectivos;
 
                         if (esSemestre) {
                             extrasRecargosSemestre += exRc;
                             quincenasRegSemestre++;
-                            diasLaboradosSemestre += diasEfectivos;
                         }
-                    } else if (esPasadoOActual) {
-                        diasLaboradosAño += 15;
-                        if (esSemestre) diasLaboradosSemestre += 15;
                     }
                 }
             }
@@ -5261,18 +6243,19 @@
             const devActual = devengo(mRef, qRef);
             const exRcActual = (devActual.e.ex || 0) + (devActual.e.rc || 0) + (devActual.bono || 0);
 
+            const factorMes = mensualPrest ? 1 : 2;
             let promVarMensualSemestre = 0;
             if (quincenasRegSemestre > 0) {
-                promVarMensualSemestre = (extrasRecargosSemestre / quincenasRegSemestre) * 2;
+                promVarMensualSemestre = (extrasRecargosSemestre / quincenasRegSemestre) * factorMes;
             } else if (!fIng || compararFechas(fIng, fCorte) <= 0) {
-                promVarMensualSemestre = exRcActual * 2;
+                promVarMensualSemestre = exRcActual * factorMes;
             }
 
             let promVarMensualAño = 0;
             if (quincenasRegAño > 0) {
-                promVarMensualAño = (extrasRecargosAño / quincenasRegAño) * 2;
+                promVarMensualAño = (extrasRecargosAño / quincenasRegAño) * factorMes;
             } else if (!fIng || compararFechas(fIng, fCorte) <= 0) {
-                promVarMensualAño = exRcActual * 2;
+                promVarMensualAño = exRcActual * factorMes;
             }
 
             // Bases mensuales de liquidación
@@ -5731,6 +6714,8 @@
                 diasSemana: $("diasSemana") ? Number($("diasSemana").value) || 5 : (S.cfg.diasSemana || 5),
                 noc: hrs($("noc").value),
                 div: $("divisorHoras").value,
+                frecuenciaPago: $("frecuenciaPago") ? $("frecuenciaPago").value : (S.cfg.frecuenciaPago || "quincenal"),
+                festivoSinComp: $("chkFestivoSinComp") ? $("chkFestivoSinComp").checked : (S.cfg.festivoSinComp !== false),
                 modoCorte: $("modoCorteHoras") ? $("modoCorteHoras").value : S.cfg.modoCorte,
                 corte1Ini: $("corte1Ini") ? $("corte1Ini").value : S.cfg.corte1Ini,
                 corte1Fin: $("corte1Fin") ? $("corte1Fin").value : S.cfg.corte1Fin,
@@ -5746,15 +6731,15 @@
             // Los recargos vienen de los turnos; se conservan valores manuales heredados de versiones anteriores
             REC.forEach(t => { if (ant.h && ant.h[t[0]] > 0) h[t[0]] = ant.h[t[0]]; });
 
-            const dd = ant.dedDetalle || {
-                fondo: $("ded_fondo") ? monto($("ded_fondo").value) : 0,
-                sindicato: $("ded_sindicato") ? monto($("ded_sindicato").value) : 0,
-                prestamo: $("ded_prestamo") ? monto($("ded_prestamo").value) : 0,
-                seguro: $("ded_seguro") ? monto($("ded_seguro").value) : 0,
-                retefuente: $("ded_retefuente") ? monto($("ded_retefuente").value) : 0,
-                varias: $("ded_varias") ? monto($("ded_varias").value) : 0,
-                notaVarias: $("ded_nota") ? $("ded_nota").value.trim() : ""
-            };
+            const dd = sanearDed({
+                fondo: $("ded_fondo") ? monto($("ded_fondo").value) : (ant.dedDetalle ? ant.dedDetalle.fondo : 0),
+                sindicato: $("ded_sindicato") ? monto($("ded_sindicato").value) : (ant.dedDetalle ? ant.dedDetalle.sindicato : 0),
+                prestamo: $("ded_prestamo") ? monto($("ded_prestamo").value) : (ant.dedDetalle ? ant.dedDetalle.prestamo : 0),
+                seguro: $("ded_seguro") ? monto($("ded_seguro").value) : (ant.dedDetalle ? ant.dedDetalle.seguro : 0),
+                retefuente: $("ded_retefuente") ? monto($("ded_retefuente").value) : (ant.dedDetalle ? ant.dedDetalle.retefuente : 0),
+                varias: $("ded_varias") ? monto($("ded_varias").value) : (ant.dedDetalle ? ant.dedDetalle.varias : 0),
+                notaVarias: $("ded_nota") ? $("ded_nota").value.trim() : (ant.dedDetalle ? ant.dedDetalle.notaVarias : "")
+            });
 
             const r = {
                 h,
@@ -6081,9 +7066,12 @@
                 const k = K(m, q);
                 const r = S.q[k] || (S.q[k] = { h: {}, otras: 0, bono: 0, dias: [] });
 
-                const reemplazo = (r.dias || []).some(d => d.f === f);
+                const diaAnt = (r.dias || []).find(d => d.f === f);
+                const reemplazo = Boolean(diaAnt);
+                const notaPrev = (diaAnt && (!diaAnt.tipo || diaAnt.tipo === "turno") && typeof diaAnt.nota === "string" && diaAnt.nota.trim()) ? diaAnt.nota.trim() : "";
+                const sinCompPrev = (diaAnt && (!diaAnt.tipo || diaAnt.tipo === "turno") && typeof diaAnt.sinComp === "boolean") ? diaAnt.sinComp : undefined;
                 r.dias = (r.dias || []).filter(d => d.f !== f);
-                r.dias.push({ f, tipo: "turno", e, s });
+                r.dias.push({ f, tipo: "turno", e, s, ...(notaPrev ? { nota: notaPrev } : {}), ...(typeof sinCompPrev === "boolean" ? { sinComp: sinCompPrev } : {}) });
                 r.dias.sort((a, b) => (a.f < b.f ? -1 : 1));
 
                 registrarTurnoManualReciente(e, s);
@@ -6281,8 +7269,349 @@
                 .catch(() => alert(texto));
         };
 
-        // Imprimir
-        $("btnImprimir").onclick = () => window.print();
+        // ===== Generador de Volante Profesional para Impresión / PDF =====
+        let volanteOrigenActual = "auto"; // "detalles" | "resumen" | "auto"
+
+        function construirVolanteImpresion(origen = null) {
+            const cont = $("printVolante");
+            if (!cont) return;
+
+            const mensual = esPagoMensual();
+            const modoOrigen = origen || volanteOrigenActual;
+            const desdeDetalles = modoOrigen === "detalles" || (modoOrigen === "auto" && Boolean(document.querySelector("#view-horas.active")));
+
+            // Determina el período de pago y el corte 1–15 / 16–30 (o mes completo en pago mensual):
+            // - Desde Detalles: liquida la quincena seleccionada en Detalles (M_det, Q_det) con su corte exacto 1–15 o 16–30/31.
+            // - Desde Resumen: usa la quincena de Detalles si está en el mismo esquema natural 1–15 / 16–30;
+            //   y siempre muestra en cabecera el corte exacto 1–15 o 16–30/31 liquidado.
+            const mDet = (typeof M_det !== "undefined" && M_det) ? M_det : M;
+            const qDet = (typeof Q_det !== "undefined" && Q_det) ? Q_det : Q;
+
+            let mPago = M;
+            let qPago = Q;
+            let mCorte = mDet;
+            let qCorte = qDet;
+            let rango = null;
+            let horasManuales = null;
+
+            if (mensual) {
+                mPago = desdeDetalles ? mDet : M;
+                qPago = 1;
+                rango = desdeDetalles ? getRangoNatural(mDet, 1, true) : getRangoCorte(mPago, 1);
+                mCorte = rango.fIni.slice(0, 7);
+                qCorte = 1;
+                horasManuales = obtenerRegistroPago(mPago, 1).h || {};
+            } else if (desdeDetalles) {
+                // Corte exacto 1–15 o 16–30/31 de la quincena activa en Detalles
+                rango = getRangoNatural(mDet, qDet, false);
+                const modo = (S.cfg && S.cfg.modoCorte) || "vencida";
+                if (modo === "vencida") {
+                    const sg = sig(mDet, qDet);
+                    mPago = sg[0];
+                    qPago = sg[1];
+                } else {
+                    mPago = mDet;
+                    qPago = qDet;
+                }
+                const hDet = (S.q[K(mDet, qDet)] && S.q[K(mDet, qDet)].h) || {};
+                const hPag = (S.q[K(mPago, qPago)] && S.q[K(mPago, qPago)].h) || {};
+                horasManuales = Object.keys(hDet).length ? hDet : hPag;
+            } else {
+                // Desde Resumen: usa corte natural 1–15 o 16–30/31 de la quincena en Detalles (M_det, Q_det)
+                // para evitar desfaces de cortes personalizados viejos (ej. 10–23), respetando el pago seleccionado en Resumen
+                const modo = (S.cfg && S.cfg.modoCorte) || "vencida";
+                if (modo === "personalizada") {
+                    rango = getRangoNatural(mDet, qDet, false);
+                    mCorte = mDet;
+                    qCorte = qDet;
+                } else {
+                    rango = getRangoCorte(M, Q);
+                    mCorte = rango.fIni.slice(0, 7);
+                    qCorte = Number(rango.fIni.slice(8)) <= 15 ? 1 : 2;
+                }
+                const hCorte = (S.q[K(mCorte, qCorte)] && S.q[K(mCorte, qCorte)].h) || {};
+                const hPag = (S.q[K(mPago, qPago)] && S.q[K(mPago, qPago)].h) || {};
+                horasManuales = Object.keys(hPag).length ? hPag : hCorte;
+            }
+
+            const r = liquidar(mPago, qPago, rango, horasManuales);
+            const aj = r.aj || {};
+            const sal = S.cfg.sal;
+            const horasTot = r.horasTotales || totRango(rango.fIni, rango.fFin, horasManuales || {});
+            const vh = sal / divisorActual();
+            const dom = getTasaDominical(mPago);
+            const domPct = Math.round(dom * 100);
+            const anio = ym(mPago)[0];
+
+            // Formato numérico oficial: 1.541.688,00
+            const fmtPeso = v => {
+                const neg = v < 0;
+                const abs = Math.abs(Math.round(v));
+                const ent = abs.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+                return (neg ? "-" : "") + ent + ",00";
+            };
+            const fmtCant = v => {
+                if (v === "" || v == null) return "";
+                const n = rd(v);
+                return Number.isInteger(n) ? String(n) : String(n).replace(".", ",");
+            };
+
+            const NOMBRES_VOLANTE = {
+                rec_festivo: `DOMINICAL COMPENSADO ${domPct}%`,
+                rec_festivo_sc: `FESTIVO SIN COMPENSAR (${(1 + dom).toFixed(2)})`,
+                rec_noct_fest: `RECARGO DOM_FEST NOCT COMPENSADO (${(0.35 + dom).toFixed(2)})`,
+                rec_noct_fest_sc: `RECARGO DOM_FEST NOCTURNO SIN COMPE (${(1.35 + dom).toFixed(2)})`,
+                he_diurna: "HORA EXTRA DIURNA ORDINARIA (1.25)",
+                he_nocturna: "HORA EXTRA NOCTURNA ORDINARIA (1.75)",
+                rec_nocturno: "RECARGO NOCTURNO ORDINARIO (0.35)",
+                he_diurna_fest: `HORA EXTRA DIURNA DOM Y/O FEST (${(1.25 + dom).toFixed(2)})`,
+                he_nocturna_fest: `HORA EXTRA DOM Y/O FEST NOCTURNA (${(1.75 + dom).toFixed(2)})`
+            };
+
+            const tiposM = getTipos(mPago);
+            const getTipo = k => tiposM.find(x => x[0] === k);
+
+            // Estructura de filas: [concepto, cantidad, unidad, pago, beneficio, descuento]
+            const filas = [];
+
+            // 1. Salario básico (15 DIA quincenal o 30 DIA mensual)
+            filas.push(["SALARIO BÁSICO", r.diasBase || 15, "DIA", Math.round(r.salNominal), null, null]);
+
+            if (aj.descSalAusencia > 0) {
+                filas.push(["AUSENCIA NO REMUNERADA", aj.nAusencias, "DIA", -Math.round(aj.descSalAusencia), null, null]);
+            }
+            if (aj.descSalIncapacidad > 0) {
+                filas.push(["AJUSTE POR INCAPACIDAD MÉDICA", aj.nIncapacidades, "DIA", -Math.round(aj.descSalIncapacidad), null, null]);
+            }
+
+            // 2. Recargos y Horas Extra en el orden exacto del volante oficial de Talma
+            const pushHora = k => {
+                const t = getTipo(k);
+                const n = horasTot[k] || 0;
+                if (!t || n <= 0) return;
+                const val = Math.round(n * vh * (t[3] ? (1 + t[2]) : t[2]));
+                filas.push([NOMBRES_VOLANTE[k], n, "HORA", val, null, null]);
+            };
+
+            pushHora("rec_festivo");
+            pushHora("rec_festivo_sc");
+            pushHora("rec_noct_fest");
+            pushHora("rec_noct_fest_sc");
+            pushHora("he_diurna");
+            pushHora("he_nocturna");
+
+            if (r.bono > 0) {
+                filas.push(["BONIFICACIÓN SALARIAL", "", "", Math.round(r.bono), null, null]);
+            }
+
+            pushHora("rec_nocturno");
+
+            if (r.ax > 0) {
+                const maxDiasAux = mensual ? 30 : 15;
+                const diasAux = Math.max(0, Math.min(maxDiasAux, Math.round(r.ax / (AUX / 30))));
+                filas.push(["SUBSIDIO DE TRANSPORTE", diasAux, "DIA", Math.round(r.ax), null, null]);
+            }
+
+            pushHora("he_diurna_fest");
+            pushHora("he_nocturna_fest");
+
+            // 3. Deducciones (columna Descuentos)
+            filas.push(["APORTE SALUD", "", "", null, null, Math.round(r.sa)]);
+            filas.push(["APORTE PENSIÓN", "", "", null, null, Math.round(r.pe)]);
+            if (r.so > 0) {
+                filas.push([`FONDO DE SOLIDARIDAD PENSIONAL (${fmtPct(r.tfsp)})`, "", "", null, null, Math.round(r.so)]);
+            }
+
+            const dd = r.dedDetalle || {};
+            const mapaOtras = [
+                ["fondo", "FONDO DE EMPLEADOS / COOPERATIVA"],
+                ["sindicato", "CUOTA SINDICAL"],
+                ["prestamo", "PRÉSTAMO / LIBRANZA"],
+                ["seguro", "SEGURO DE VIDA / EXEQUIAL"],
+                ["retefuente", "RETENCIÓN EN LA FUENTE"],
+                ["varias", (dd.notaVarias ? dd.notaVarias.toUpperCase() : "OTRAS DEDUCCIONES")]
+            ];
+            let sumoOtras = 0;
+            mapaOtras.forEach(([key, label]) => {
+                const val = Math.round(Number(dd[key]) || 0);
+                if (val > 0) {
+                    filas.push([label, "", "", null, null, val]);
+                    sumoOtras += val;
+                }
+            });
+            const diffOtras = Math.round(r.otras) - sumoOtras;
+            if (diffOtras > 0) {
+                filas.push(["OTRAS DEDUCCIONES", "", "", null, null, diffOtras]);
+            }
+
+            const totalPagos = Math.round(r.base + r.ax);
+            const totalBeneficios = 0;
+            const totalDescuentos = Math.round(r.ded);
+            const netoPagar = totalPagos + totalBeneficios - totalDescuentos;
+
+            const htmlFilas = filas.map(f => `
+                <tr>
+                    <td class="pv-col-conc">${esc(f[0])}</td>
+                    <td class="pv-col-cant">${esc(fmtCant(f[1]))}</td>
+                    <td class="pv-col-unid">${esc(f[2])}</td>
+                    <td class="pv-col-pago">${f[3] == null ? "" : fmtPeso(f[3])}</td>
+                    <td class="pv-col-bene">${f[4] == null ? "" : fmtPeso(f[4])}</td>
+                    <td class="pv-col-desc">${f[5] == null ? "" : fmtPeso(f[5])}</td>
+                </tr>`).join("");
+
+            // Anexo compacto de turnos y novedades del corte (1–15 / 16–30 / mensual)
+            const diasCorte = obtenerDiasEnRango(rango.fIni, rango.fFin);
+            const filasAnexo = diasCorte.map(d => {
+                const tipo = d.tipo || "turno";
+                const fLabel = `${Number(d.f.slice(8))} ${MES[Number(d.f.slice(5, 7)) - 1].slice(0, 3)}`;
+                if (tipo === "turno") {
+                    const c = clasif(d);
+                    const det = tiposM.filter(t => c.h[t[0]] > 0).map(t => `${t[1].split(" (")[0]}: ${fmtCant(c.h[t[0]])}h`).join(" · ");
+                    return `<tr>
+                        <td><b>${esc(fLabel)}</b></td>
+                        <td>${esc(d.e)} – ${esc(d.s)}</td>
+                        <td>${esc(d.nota || "Turno")}</td>
+                        <td>${esc(det || "Jornada ordinaria")}</td>
+                    </tr>`;
+                }
+                const etqNov = tipo === "descanso" ? "Descanso (L)" : (tipo === "ausencia" ? "Ausencia" : `Incapacidad (${d.pct || 66.67}%)`);
+                return `<tr>
+                    <td><b>${esc(fLabel)}</b></td>
+                    <td>—</td>
+                    <td>${esc(etqNov)}</td>
+                    <td>${esc(d.nota || "Sin observación")}</td>
+                </tr>`;
+            }).join("");
+
+            const manualesTxt = tiposM.filter(t => horasManuales && horasManuales[t[0]] > 0)
+                .map(t => `${t[1]}: ${fmtCant(horasManuales[t[0]])} h`).join(" · ");
+
+            const ahora = new Date();
+            const fechaGen = ahora.toLocaleDateString("es-CO") + " " + ahora.toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" });
+            const tituloPeriodo = mensual ? `Pago Mensual · ${MES[ym(mPago)[1] - 1]} de ${anio}` : `${etiqPago(mPago, qPago)} de ${anio}`;
+
+            cont.innerHTML = `
+                <div class="pv-top-meta">
+                    <div>
+                        <div class="pv-top-title">DESPRENDIBLE ESTIMADO DE NÓMINA</div>
+                        <div class="pv-top-sub">Control Personal de Ingresos Laborales · ${esc(tituloPeriodo)}</div>
+                    </div>
+                    <div class="pv-top-right">
+                        <div><strong>Corte liquidado:</strong> ${esc(rango.textoCorte)}</div>
+                        <div><strong>Salario base:</strong> ${cop(sal)} · <strong>Hora ord.:</strong> ${cop(vh)} (÷${divisorActual()}h)</div>
+                    </div>
+                </div>
+
+                <!-- BLOQUE 1: CONCEPTOS LIQUIDADOS (DEVENGADO / DEDUCCIONES) -->
+                <div class="pv-box">
+                    <table class="pv-head-table">
+                        <colgroup>
+                            <col style="width:41%"><col style="width:10%"><col style="width:10%">
+                            <col style="width:13%"><col style="width:13%"><col style="width:13%">
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th class="pv-empty" colspan="3"></th>
+                                <th class="pv-rose" colspan="2">Devengado</th>
+                                <th class="pv-rose">Deducciones</th>
+                            </tr>
+                            <tr>
+                                <th class="pv-gray">Conceptos Liquidados</th>
+                                <th class="pv-gray">Cantidad</th>
+                                <th class="pv-gray">Unidad</th>
+                                <th class="pv-gray">Pagos</th>
+                                <th class="pv-gray">Beneficios</th>
+                                <th class="pv-gray">Descuentos</th>
+                            </tr>
+                        </thead>
+                    </table>
+
+                    <table class="pv-data-table">
+                        <tbody>${htmlFilas}</tbody>
+                    </table>
+
+                    <table class="pv-totals-table">
+                        <colgroup>
+                            <col style="width:41%"><col style="width:10%"><col style="width:10%">
+                            <col style="width:13%"><col style="width:13%"><col style="width:13%">
+                        </colgroup>
+                        <tbody>
+                            <tr>
+                                <td colspan="3" class="pv-tot-lbl">Totales</td>
+                                <td class="pv-tot-val">${fmtPeso(totalPagos)}</td>
+                                <td class="pv-tot-val">${fmtPeso(totalBeneficios)}</td>
+                                <td class="pv-tot-val">${fmtPeso(totalDescuentos)}</td>
+                            </tr>
+                            <tr>
+                                <td colspan="3" class="pv-tot-lbl">Total Devengado</td>
+                                <td colspan="2" class="pv-tot-val pv-bold">${fmtPeso(totalPagos + totalBeneficios)}</td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td colspan="3" class="pv-tot-lbl">Neto a pagar en cuenta nómina</td>
+                                <td colspan="2" class="pv-tot-val pv-bold">${fmtPeso(netoPagar)}</td>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- BLOQUE 2: BASES PARA CÁLCULO DE SEGURIDAD SOCIAL -->
+                <div class="pv-box">
+                    <div class="pv-bar-title">Bases para cálculo de seguridad social</div>
+                    <table class="pv-ss-table">
+                        <tbody>
+                            <tr><td class="pv-ss-lbl">Ingreso Base Cotización Salud Periodo</td><td class="pv-ss-val">${fmtPeso(r.base)}</td><td class="pv-ss-pad"></td></tr>
+                            <tr><td class="pv-ss-lbl">Ingreso Base Cotización Salud Mes</td><td class="pv-ss-val">${fmtPeso(r.ibcMes)}</td><td class="pv-ss-pad"></td></tr>
+                            <tr><td class="pv-ss-lbl">Ingreso Base Cotización Siguiente</td><td class="pv-ss-val">0,00</td><td class="pv-ss-pad"></td></tr>
+                            <tr><td class="pv-ss-lbl">Ingreso Base Cotización Pensión</td><td class="pv-ss-val">${fmtPeso(r.base)}</td><td class="pv-ss-pad"></td></tr>
+                            <tr><td class="pv-ss-lbl">Ingreso Base Cotización Pensión Mes</td><td class="pv-ss-val">${fmtPeso(r.ibcMes)}</td><td class="pv-ss-pad"></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- BLOQUE 3: MENSAJE EMPRESARIAL -->
+                <div class="pv-box">
+                    <div class="pv-bar-title">Mensaje Empresarial</div>
+                    <div class="pv-msg-body">¡ Conectar al mundo para cumplir tus sueños !</div>
+                </div>
+
+                ${filasAnexo || manualesTxt ? `
+                <!-- BLOQUE 4: ANEXO DE CONTROL DE TURNOS DEL CORTE -->
+                <div class="pv-box">
+                    <div class="pv-bar-title">Detalle de turnos y novedades del corte (${esc(rango.textoCorte)})</div>
+                    ${filasAnexo ? `
+                    <table class="pv-anexo-table">
+                        <thead>
+                            <tr><th style="width:14%">Día</th><th style="width:18%">Horario</th><th style="width:18%">Puesto / Tipo</th><th>Recargos y horas extra</th></tr>
+                        </thead>
+                        <tbody>${filasAnexo}</tbody>
+                    </table>` : ""}
+                    ${manualesTxt ? `<div style="margin-top:4px; font-size:9.2px"><strong>Horas extra manuales registradas:</strong> ${esc(manualesTxt)}</div>` : ""}
+                </div>` : ""}
+
+                <div class="pv-footer-note">
+                    <span>Documento de control personal estimado (no oficial).</span>
+                    <span>Generado el ${esc(fechaGen)} · Control de Ingresos Laborales</span>
+                </div>
+            `;
+        }
+
+        window.addEventListener("beforeprint", () => construirVolanteImpresion(volanteOrigenActual));
+        $("btnImprimir").onclick = () => {
+            volanteOrigenActual = "resumen";
+            construirVolanteImpresion("resumen");
+            window.print();
+            setTimeout(() => { volanteOrigenActual = "auto"; }, 500);
+        };
+        if ($("btnImprimirDetalles")) {
+            $("btnImprimirDetalles").onclick = () => {
+                volanteOrigenActual = "detalles";
+                construirVolanteImpresion("detalles");
+                window.print();
+                setTimeout(() => { volanteOrigenActual = "auto"; }, 500);
+            };
+        }
 
         // Descarga local de un archivo generado en el navegador (100% offline)
         function descargar(nombre, contenido, tipo) {
@@ -6355,11 +7684,18 @@
 
         // Exportar historial de pagos a CSV (Excel en español: separador ";", UTF-8 con BOM, montos en pesos enteros)
         $("btnExportarCsv").onclick = () => {
+            const mensual = esPagoMensual();
             const pagos = new Set();
             Object.keys(S.q).forEach(k => {
-                pagos.add(k);
-                const s = sig(k.slice(0, 7), +k.slice(8));
-                pagos.add(K(s[0], s[1]));
+                const m = k.slice(0, 7);
+                if (mensual) {
+                    pagos.add(K(m, 1));
+                    pagos.add(K(mover(m, 1), 1));
+                } else {
+                    pagos.add(k);
+                    const s = sig(m, +k.slice(8));
+                    pagos.add(K(s[0], s[1]));
+                }
             });
             if (!pagos.size) {
                 mostrarToast("No hay períodos para exportar");
@@ -6367,7 +7703,7 @@
             }
 
             const celda = v => typeof v === "number" ? String(Math.round(v)) : '"' + String(v).replace(/"/g, '""') + '"';
-            const filas = [["Período", "Fecha de pago", "Turnos", "Descansos", "Ausencias", "Incapacidades", "Salario quincenal", "Horas extra", "Recargos", "Bonificación",
+            const filas = [["Período", "Fecha de pago", "Turnos", "Descansos", "Ausencias", "Incapacidades", "Salario del período", "Horas extra", "Recargos", "Bonificación",
                 "Auxilio de transporte", "Salud", "Pensión", "Fondo de solidaridad", "Otras deducciones", "Total deducciones", "Neto a pagar"]];
 
             [...pagos].sort().forEach(k => {
@@ -6428,6 +7764,27 @@
             updateThemeIcon(next === "dark");
         };
 
+        // Dropdown Info & Soporte (William Gómez)
+        const btnInfoSoporteHeader = $("btnInfoSoporteHeader");
+        const popoverInfoSoporteHeader = $("popoverInfoSoporteHeader");
+        if (btnInfoSoporteHeader && popoverInfoSoporteHeader) {
+            btnInfoSoporteHeader.onclick = (e) => {
+                e.stopPropagation();
+                popoverInfoSoporteHeader.classList.toggle("show");
+            };
+            document.addEventListener("click", (e) => {
+                if (!popoverInfoSoporteHeader.contains(e.target) && e.target !== btnInfoSoporteHeader) {
+                    popoverInfoSoporteHeader.classList.remove("show");
+                }
+            });
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape" && popoverInfoSoporteHeader.classList.contains("show")) {
+                    popoverInfoSoporteHeader.classList.remove("show");
+                }
+            });
+        }
+
+
         // =============================================================
         // SINCRONIZACIÓN ENTRE DISPOSITIVOS (3 OPCIONES)
         // =============================================================
@@ -6487,11 +7844,17 @@
             let s = (raw || "").trim();
             if (!s) throw new Error("No se ha ingresado ningún código.");
 
-            // Limpiar cercas de código markdown, comillas o espacios de chats
-            s = s.replace(/^```[a-z]*\s*/i, "").replace(/\s*```$/i, "").trim();
+            // Limpiar posibles prefijos de chat estilo WhatsApp ("[12:30, ...] Nombre: ") antes de cercas markdown
+            s = s.replace(/^\[.*?\]\s*[^:]*:\s*/, "").trim();
+            // Extraer bloque monospaciado si se copió el mensaje completo de WhatsApp o cercas markdown
+            const fenceMatch = s.match(/```[a-z]*\s*([\s\S]*?)\s*```/i);
+            if (fenceMatch && fenceMatch[1]) {
+                s = fenceMatch[1].trim();
+            } else {
+                s = s.replace(/^```[a-z]*\s*/i, "").replace(/\s*```$/i, "").trim();
+            }
             s = s.replace(/^`+|`+$/g, "").trim();
             s = s.replace(/^["']+|["']+$/g, "").trim();
-            // Limpiar posibles prefijos de chat estilo WhatsApp: "[12:30, ...] Nombre: "
             s = s.replace(/^\[.*?\]\s*[^:]*:\s*/, "").trim();
 
             // Si se pegó una URL completa que contiene #sync= o ?sync=
@@ -6530,7 +7893,7 @@
                 esB64Plano = true;
             }
 
-            s = s.trim();
+            s = s.replace(/\s+/g, "").trim();
             if (!s) throw new Error("El código de sincronización está vacío.");
 
             // Decodificar Base64 / Base64Url
@@ -7011,6 +8374,91 @@
 
         $("modalQRCerrar").onclick = () => $("modalQR").classList.remove("open");
 
+        // Ajuste rápido de horas extra dentro del Modal Zoom (guarda automático al tocar)
+        function aplicarExtraRapidoZoom(extraMins) {
+            if (!zoomDiaActual) return;
+            const d = obtenerDiaPorFecha(zoomDiaActual);
+            if (!d || (d.tipo && d.tipo !== "turno") || !RX_HORA.test(d.e || "")) {
+                mostrarToast("⚠️ Este día no tiene una hora de entrada registrada");
+                return;
+            }
+            const baseMins = Math.round((S.cfg.turno > 0 ? S.cfg.turno : 9.15) * 60);
+            const [eh, em] = d.e.split(":").map(Number);
+            const totalSalida = (eh * 60 + em + baseMins + extraMins) % 1440;
+            const nuevaSalida = p2(Math.floor(totalSalida / 60)) + ":" + p2(totalSalida % 60);
+
+            const mk = zoomDiaActual.slice(0, 7);
+            const qk = Number(zoomDiaActual.slice(8)) <= 15 ? 1 : 2;
+            const k = K(mk, qk);
+            const r = S.q[k] || (S.q[k] = { h: {}, otras: 0, bono: 0, dias: [] });
+            const nota = (typeof d.nota === "string" && d.nota.trim()) ? d.nota.trim().slice(0, 60) : "";
+
+            r.dias = (r.dias || []).filter(x => x.f !== zoomDiaActual);
+            const nuevoDia = { f: zoomDiaActual, tipo: "turno", e: d.e, s: nuevaSalida, ...(nota ? { nota } : {}), ...(typeof d.sinComp === "boolean" ? { sinComp: d.sinComp } : {}) };
+            r.dias.push(nuevoDia);
+            r.dias.sort((a, b) => (a.f < b.f ? -1 : 1));
+
+            guardar(true);
+            pintarGrid();
+            jornadas();
+            pintar();
+            historial();
+            cargarDetalles();
+            abrirModalZoomTurno(zoomDiaActual);
+
+            const calcNuevo = clasif(nuevoDia);
+            const evNuevo = ev(S.cfg.sal, calcNuevo.h, mk);
+            const totNuevo = Math.round(evNuevo.ex + evNuevo.rc);
+            const etqExtra = extraMins === 0 ? "Turno base"
+                : (extraMins === 30 ? "+30 min"
+                : (extraMins === 60 ? "+1 hora"
+                : (extraMins === 90 ? "+1h 30m" : "+2 horas")));
+            mostrarToast(`✓ Guardado: ${etqExtra} (salida ${nuevaSalida}${totNuevo > 0 ? " · +" + cop(totNuevo) : ""})`);
+        }
+
+        if ($("zoomQuickExtrasGrid")) {
+            $("zoomQuickExtrasGrid").querySelectorAll(".zoom-extra-btn").forEach(btn => {
+                btn.onclick = () => aplicarExtraRapidoZoom(Number(btn.dataset.extraMins) || 0);
+            });
+        }
+
+        function aplicarModoCompZoom(modo) {
+            if (!zoomDiaActual) return;
+            const d = obtenerDiaPorFecha(zoomDiaActual);
+            if (!d || (d.tipo && d.tipo !== "turno")) return;
+            const mk = zoomDiaActual.slice(0, 7);
+            const qk = Number(zoomDiaActual.slice(8)) <= 15 ? 1 : 2;
+            const k = K(mk, qk);
+            const r = S.q[k] || (S.q[k] = { h: {}, otras: 0, bono: 0, dias: [] });
+            const nota = (typeof d.nota === "string" && d.nota.trim()) ? d.nota.trim().slice(0, 60) : "";
+
+            const nuevoDia = { f: zoomDiaActual, tipo: "turno", e: d.e, s: d.s, ...(nota ? { nota } : {}) };
+            if (modo === "sincomp") nuevoDia.sinComp = true;
+            else if (modo === "comp") nuevoDia.sinComp = false;
+
+            r.dias = (r.dias || []).filter(x => x.f !== zoomDiaActual);
+            r.dias.push(nuevoDia);
+            r.dias.sort((a, b) => (a.f < b.f ? -1 : 1));
+
+            guardar(true);
+            pintarGrid();
+            jornadas();
+            pintar();
+            historial();
+            cargarDetalles();
+            abrirModalZoomTurno(zoomDiaActual);
+
+            const etq = modo === "sincomp" ? "Sin compensar (1.90 / 2.25)"
+                : (modo === "comp" ? "Compensado (0.90 / 1.25)" : "Automático (Regla Talma)");
+            mostrarToast("✓ Guardado: " + etq);
+        }
+
+        if ($("zoomCompGrid")) {
+            $("zoomCompGrid").querySelectorAll(".zoom-comp-btn").forEach(btn => {
+                btn.onclick = () => aplicarModoCompZoom(btn.dataset.compMode);
+            });
+        }
+
         // Controladores del Modal Zoom de Verificación de Turno
         if ($("btnCerrarZoomX")) $("btnCerrarZoomX").onclick = cerrarModalZoomTurno;
         if ($("btnZoomCerrar")) $("btnZoomCerrar").onclick = cerrarModalZoomTurno;
@@ -7232,6 +8680,8 @@
             if ($("diasSemana")) $("diasSemana").value = String(S.cfg.diasSemana || 5);
             $("noc").value = S.cfg.noc;
             $("divisorHoras").value = String(S.cfg.div);
+            if ($("frecuenciaPago")) $("frecuenciaPago").value = S.cfg.frecuenciaPago === "mensual" ? "mensual" : "quincenal";
+            if ($("chkFestivoSinComp")) $("chkFestivoSinComp").checked = S.cfg.festivoSinComp !== false;
             const modo = S.cfg.modoCorte || "vencida";
             if ($("modoCorteHoras")) $("modoCorteHoras").value = modo;
             if ($("panelCortePersonalizado")) {
@@ -7327,7 +8777,7 @@
         if ($("q2Detalles")) $("q2Detalles").className = Q_det === 2 ? "on" : "";
 
         // Event listeners (campos editables de configuración y del período)
-        document.querySelectorAll("#salario, #fechaIngreso, #bono, #otras, #turno, #turnoHoras, #turnoMins, #desc, #diasSemana, #noc").forEach(i => {
+        document.querySelectorAll("#salario, #fechaIngreso, #bono, #turno, #turnoHoras, #turnoMins, #desc, #diasSemana, #noc").forEach(i => {
             i.addEventListener("input", cambio);
             i.addEventListener("change", cambio);
         });
@@ -7360,16 +8810,6 @@
                 if ($("diasSemana")) $("diasSemana").value = "5";
                 cambio();
                 mostrarToast("✓ Esquema 8h fijado: 8h 00m sin break");
-            };
-        }
-        if ($("btnAjustarTalma")) {
-            $("btnAjustarTalma").onclick = () => {
-                if ($("turnoHoras")) $("turnoHoras").value = 9;
-                if ($("turnoMins")) $("turnoMins").value = 9;
-                if ($("desc")) $("desc").value = 45;
-                if ($("diasSemana")) $("diasSemana").value = "5";
-                cambio();
-                mostrarToast("✓ Turno fijado: 9h 09m - 45 min break = 42h semanales");
             };
         }
 
@@ -7543,23 +8983,75 @@
             });
         }
 
-        $("otras").addEventListener("input", () => {
-            const val = monto($("otras").value);
+        const onOtrasInput = () => {
+            const val = Math.min(monto($("otras").value), MAX_PESOS);
             if ($("badgeTotalDed")) {
                 $("badgeTotalDed").textContent = "Total: " + cop(val);
                 $("badgeTotalDed").style.display = val > 0 ? "inline-flex" : "none";
             }
-            if ($("ded_varias")) {
-                const f = monto($("ded_fondo") ? $("ded_fondo").value : 0);
-                const s = monto($("ded_sindicato") ? $("ded_sindicato").value : 0);
-                const p = monto($("ded_prestamo") ? $("ded_prestamo").value : 0);
-                const sg = monto($("ded_seguro") ? $("ded_seguro").value : 0);
-                const r = monto($("ded_retefuente") ? $("ded_retefuente").value : 0);
-                if (!f && !s && !p && !sg && !r) {
-                    $("ded_varias").value = val ? String(val) : "";
-                }
+            const f = monto($("ded_fondo") ? $("ded_fondo").value : 0);
+            const s = monto($("ded_sindicato") ? $("ded_sindicato").value : 0);
+            const p = monto($("ded_prestamo") ? $("ded_prestamo").value : 0);
+            const sg = monto($("ded_seguro") ? $("ded_seguro").value : 0);
+            const r = monto($("ded_retefuente") ? $("ded_retefuente").value : 0);
+            const sumOtros = f + s + p + sg + r;
+            let vNueva = 0;
+            if (val >= sumOtros) {
+                vNueva = val - sumOtros;
+            } else {
+                ["fondo", "sindicato", "prestamo", "seguro", "retefuente"].forEach(k => {
+                    if ($("ded_" + k)) $("ded_" + k).value = "";
+                    if ($("res_ded_" + k)) $("res_ded_" + k).value = "";
+                });
+                vNueva = val;
             }
-        });
+            if ($("ded_varias")) $("ded_varias").value = vNueva ? String(vNueva) : "";
+            if ($("res_ded_varias")) $("res_ded_varias").value = vNueva ? String(vNueva) : "";
+            cambio();
+        };
+        $("otras").addEventListener("input", onOtrasInput);
+        $("otras").addEventListener("change", onOtrasInput);
+
+        // Frecuencia de pago (Quincenal / Mensual), Regla Talma y Modalidad de corte
+        if ($("frecuenciaPago")) {
+            $("frecuenciaPago").addEventListener("change", () => {
+                S.cfg.frecuenciaPago = $("frecuenciaPago").value === "mensual" ? "mensual" : "quincenal";
+                if (S.cfg.frecuenciaPago === "mensual") {
+                    aplicarFiltroTurnos("mes", true);
+                }
+                guardar(true);
+                cargar();
+                cargarDetalles();
+                mostrarToast(S.cfg.frecuenciaPago === "mensual"
+                    ? "✓ Modalidad Mensual activada (pagos de 30 días)"
+                    : "✓ Modalidad Quincenal activada (1–15 y 16–30)");
+            });
+        }
+
+        if ($("chkFestivoSinComp")) {
+            $("chkFestivoSinComp").addEventListener("change", () => {
+                S.cfg.festivoSinComp = $("chkFestivoSinComp").checked;
+                guardar(true);
+                cargar();
+                cargarDetalles();
+                mostrarToast(S.cfg.festivoSinComp
+                    ? "✓ Festivos oficiales en modo Sin Compensar (1.90 / 2.25)"
+                    : "✓ Festivos oficiales en modo Compensado (0.90 / 1.25)");
+            });
+        }
+
+        if ($("btnPresetTalmaCorte")) {
+            $("btnPresetTalmaCorte").onclick = () => {
+                S.cfg.frecuenciaPago = "quincenal";
+                S.cfg.modoCorte = "vencida";
+                S.cfg.festivoSinComp = true;
+                aplicarCfgUI();
+                guardar(true);
+                cargar();
+                cargarDetalles();
+                mostrarToast("✓ Configuración Talma aplicada (Quincenal · 1–15 / 16–30 · Festivos 1.90/2.25)");
+            };
+        }
 
         // Modalidad de corte y fechas personalizadas de la empresa
         if ($("modoCorteHoras")) {
@@ -7711,8 +9203,10 @@
                 const devId = generarDeviceId();
                 const clave = $("inputClaveActivacion") ? $("inputClaveActivacion").value : "";
                 if (validarClaveActivacion(devId, clave)) {
-                    localStorage.setItem("app_licencia_activa", "true");
-                    localStorage.setItem("app_licencia_key", clave.trim().toUpperCase());
+                    try {
+                        LS.setItem("app_licencia_activa", "true");
+                        LS.setItem("app_licencia_key", clave.trim().toUpperCase());
+                    } catch (_) { }
                     if ($("modalActivacionLicencia")) {
                         $("modalActivacionLicencia").style.display = "none";
                         $("modalActivacionLicencia").classList.remove("open");
@@ -7875,10 +9369,1057 @@
             };
         });
 
+        // =============================================================
+        // LECTOR DE MALLA LABORAL TALMA (CALIBRADO v4 — MÓVIL Y WEB)
+        // =============================================================
+        let mallaTesseractPromise = null;
+        let mallaUltimoCanvas = null;
+        let mallaUltimaUrl = null;
+
+        function mallaCargarTesseract() {
+            if (window.Tesseract) return Promise.resolve(window.Tesseract);
+            if (mallaTesseractPromise) return mallaTesseractPromise;
+            mallaTesseractPromise = new Promise((resolve, reject) => {
+                const sc = document.createElement("script");
+                sc.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+                sc.onload = () => resolve(window.Tesseract);
+                sc.onerror = () => {
+                    mallaTesseractPromise = null;
+                    reject(new Error("Sin conexión para cargar el lector OCR."));
+                };
+                document.head.appendChild(sc);
+            });
+            return mallaTesseractPromise;
+        }
+
+        function mallaMinsTurnoCfg() {
+            return Math.round((S.cfg.turno > 0 ? S.cfg.turno : 9.15) * 60);
+        }
+
+        function mallaParseDuracionMinutos(val) {
+            const s = String(val || "").trim();
+            const mHM = s.match(/^(\d{1,2})\s*[:hH]\s*(\d{1,2})$/);
+            if (mHM) {
+                const mins = Number(mHM[1]) * 60 + Number(mHM[2]);
+                if (mins >= 60 && mins <= 960) return mins;
+            }
+            const dec = parseFloat(s.replace(",", "."));
+            if (Number.isFinite(dec) && dec >= 1 && dec <= 16) return Math.round(dec * 60);
+            return mallaMinsTurnoCfg();
+        }
+
+        function mallaFormatearMinutosHM(mins) {
+            const m = Math.max(60, Math.round(mins));
+            return Math.floor(m / 60) + ":" + p2(m % 60);
+        }
+
+        function mallaSumarMinutosHora(horaStr, minsASumar) {
+            if (!RX_HORA.test(horaStr)) return "";
+            const [h, m] = horaStr.split(":").map(Number);
+            const t = (h * 60 + m + minsASumar) % 1440;
+            return p2(Math.floor(t / 60)) + ":" + p2(t % 60);
+        }
+
+        function mallaAbrirModal(dispararSelector = false) {
+            const mesBase = ($("mesTurnos") && $("mesTurnos").value) || M_turnos || M;
+            $("mallaMes").value = mesBase;
+            $("mallaDuracion").value = mallaFormatearMinutosHM(mallaMinsTurnoCfg());
+            if (!mallaUltimoCanvas) {
+                $("mallaResultadosBox").style.display = "none";
+                $("mallaOcrEstado").style.display = "none";
+                $("mallaAvisoMes").style.display = "none";
+                $("mallaPreviewDetails").style.display = "none";
+            }
+            $("modalMalla").classList.add("open");
+            if (dispararSelector) {
+                setTimeout(() => $("inputFileMalla").click(), 60);
+            }
+        }
+
+        function mallaCerrarModal() {
+            $("modalMalla").classList.remove("open");
+        }
+
+        if ($("btnAbrirMalla")) $("btnAbrirMalla").onclick = () => mallaAbrirModal(false);
+        if ($("btnAdjuntarMallaRapido")) $("btnAdjuntarMallaRapido").onclick = () => mallaAbrirModal(true);
+        if ($("modalMallaCerrarX")) $("modalMallaCerrarX").onclick = mallaCerrarModal;
+        if ($("modalMallaCancelar")) $("modalMallaCancelar").onclick = mallaCerrarModal;
+        if ($("modalMalla")) {
+            $("modalMalla").addEventListener("click", e => {
+                if (e.target === $("modalMalla")) mallaCerrarModal();
+            });
+        }
+
+        const mallaDropZone = $("dropZoneMalla");
+        const mallaInputFile = $("inputFileMalla");
+        if (mallaDropZone && mallaInputFile) {
+            mallaDropZone.onclick = () => mallaInputFile.click();
+            mallaDropZone.ondragover = e => { e.preventDefault(); mallaDropZone.classList.add("dragover"); };
+            mallaDropZone.ondragleave = () => mallaDropZone.classList.remove("dragover");
+            mallaDropZone.ondrop = e => {
+                e.preventDefault();
+                mallaDropZone.classList.remove("dragover");
+                if (e.dataTransfer.files && e.dataTransfer.files[0]) mallaProcesarArchivo(e.dataTransfer.files[0]);
+            };
+            mallaInputFile.onchange = e => {
+                if (e.target.files && e.target.files[0]) mallaProcesarArchivo(e.target.files[0]);
+                e.target.value = "";
+            };
+        }
+
+        // Re-mapear al cambiar el mes manualmente sin volver a subir el pantallazo
+        if ($("mallaMes")) {
+            $("mallaMes").addEventListener("change", () => {
+                if (mallaUltimoCanvas && $("modalMalla").classList.contains("open")) {
+                    mallaAnalizarCanvas(mallaUltimoCanvas, true);
+                }
+            });
+        }
+
+        // Pegar pantallazo directo con Ctrl+V cuando el modal está abierto
+        window.addEventListener("paste", e => {
+            if (!$("modalMalla") || !$("modalMalla").classList.contains("open")) return;
+            const items = (e.clipboardData || (e.originalEvent && e.originalEvent.clipboardData) || {}).items || [];
+            for (let i = 0; i < items.length; i++) {
+                if (items[i].type && items[i].type.indexOf("image") === 0) {
+                    const blob = items[i].getAsFile();
+                    if (blob) mallaProcesarArchivo(blob);
+                    break;
+                }
+            }
+        });
+
+        async function mallaProcesarArchivo(file) {
+            if (!file.type || !file.type.startsWith("image/")) {
+                mostrarToast("⚠️ Selecciona una imagen (JPG, PNG o WebP)");
+                return;
+            }
+            if (mallaUltimaUrl) URL.revokeObjectURL(mallaUltimaUrl);
+            mallaUltimaUrl = URL.createObjectURL(file);
+            $("mallaImgPreview").src = mallaUltimaUrl;
+            $("mallaPreviewDetails").style.display = "block";
+            $("dropZoneLabel").textContent = "📎 Imagen cargada (" + (file.name || "pantallazo") + ") · Toca para cambiar";
+
+            try {
+                const img = new Image();
+                await new Promise((res, rej) => {
+                    img.onload = res;
+                    img.onerror = () => rej(new Error("No se pudo abrir la imagen."));
+                    img.src = mallaUltimaUrl;
+                });
+
+                const canvas = document.createElement("canvas");
+                canvas.width = img.naturalWidth;
+                canvas.height = img.naturalHeight;
+                const ctx = canvas.getContext("2d", { willReadFrequently: true });
+                ctx.drawImage(img, 0, 0);
+                mallaUltimoCanvas = canvas;
+
+                await mallaAnalizarCanvas(canvas, false);
+            } catch (err) {
+                $("mallaOcrEstado").style.display = "block";
+                $("mallaOcrTexto").textContent = "⚠️ " + err.message;
+            }
+        }
+
+        function mallaAgruparPicos(idxs, scores, gap) {
+            if (!idxs.length) return [];
+            const gs = [[idxs[0]]];
+            for (let i = 1; i < idxs.length; i++) {
+                const g = gs[gs.length - 1];
+                if (idxs[i] <= g[g.length - 1] + gap) g.push(idxs[i]);
+                else gs.push([idxs[i]]);
+            }
+            return gs.map(g => {
+                let best = g[0];
+                for (let k = 1; k < g.length; k++) {
+                    if (scores[g[k]] > scores[best]) best = g[k];
+                }
+                return best;
+            });
+        }
+
+        // Detector de cuadrícula calibrado v4: soporta bordes muy claros (RGB 241), casillas vacías grises y 5 o 6 semanas
+        function mallaDetectarGrilla(canvas, ctx) {
+            const W = canvas.width;
+            const H = canvas.height;
+            const raw = ctx.getImageData(0, 0, W, H).data;
+            const gray = new Float32Array(W * H);
+            const isNeutral = new Uint8Array(W * H);
+
+            for (let i = 0, p = 0; i < raw.length; i += 4, p++) {
+                const r = raw[i], g = raw[i + 1], b = raw[i + 2];
+                const lum = (r + g + b) / 3;
+                gray[p] = lum;
+                if (Math.abs(r - g) <= 12 && Math.abs(g - b) <= 12 && lum >= 150 && lum <= 246) {
+                    isNeutral[p] = 1;
+                }
+            }
+
+            // 1. Líneas verticales por contraste local (rechaza bloques grises sólidos)
+            const y0v = Math.floor(H * 0.14);
+            const y1v = Math.floor(H * 0.90);
+            const stepY = Math.max(1, Math.floor((y1v - y0v) / 260));
+            const vEdge = new Float32Array(W);
+            const candX = [];
+
+            for (let x = 3; x < W - 3; x++) {
+                let hits = 0, total = 0;
+                for (let y = y0v; y < y1v; y += stepY) {
+                    const row = y * W;
+                    if (isNeutral[row + x]) {
+                        const cur = gray[row + x];
+                        const lb = Math.max(gray[row + x - 2], gray[row + x - 3]);
+                        const rb = Math.max(gray[row + x + 2], gray[row + x + 3]);
+                        if ((lb - cur >= 4) || (rb - cur >= 4)) hits++;
+                    }
+                    total++;
+                }
+                const sc = total ? hits / total : 0;
+                vEdge[x] = sc;
+                if (sc > 0.20) candX.push(x);
+            }
+
+            const vxAll = mallaAgruparPicos(candX, vEdge, Math.max(5, Math.round(W * 0.02)));
+            let vx = null, bestVxScore = -1;
+
+            for (let i = 0; i < vxAll.length; i++) {
+                for (let j = i + 1; j < vxAll.length; j++) {
+                    const span = vxAll[j] - vxAll[i];
+                    if (span < W * 0.72 || span > W * 0.99) continue;
+                    const cw = span / 7;
+                    let s = 0, matched = 0;
+                    const refined = [];
+                    for (let k = 0; k < 8; k++) {
+                        const ex = vxAll[i] + k * cw;
+                        const lo = Math.max(0, Math.round(ex) - 3);
+                        const hi = Math.min(W - 1, Math.round(ex) + 3);
+                        let bx = lo;
+                        for (let x = lo + 1; x <= hi; x++) {
+                            if (vEdge[x] > vEdge[bx]) bx = x;
+                        }
+                        s += vEdge[bx];
+                        if (vEdge[bx] > 0.18) matched++;
+                        refined.push(bx);
+                    }
+                    if (matched >= 6 && s > bestVxScore) {
+                        bestVxScore = s;
+                        vx = refined;
+                    }
+                }
+            }
+
+            const exactoX = Boolean(vx);
+            if (!vx) {
+                const left = vxAll.length >= 2 ? vxAll[0] : Math.round(W * 0.03);
+                const right = vxAll.length >= 2 ? vxAll[vxAll.length - 1] : Math.round(W * 0.97);
+                vx = [];
+                for (let k = 0; k < 8; k++) vx.push(Math.round(left + k * (right - left) / 7));
+            }
+
+            const colW = (vx[7] - vx[0]) / 7;
+
+            // 2. Líneas horizontales uniformes entre vx[0] y vx[7] con contraste contra y-3 / y+3
+            const stepX = Math.max(1, Math.floor((vx[7] - vx[0]) / 240));
+            const hEdge = new Float32Array(H);
+            const candY = [];
+
+            for (let y = 4; y < H - 4; y++) {
+                const row = y * W;
+                const rowUp = (y - 3) * W;
+                const rowDn = (y + 3) * W;
+                let nHits = 0, total = 0, sum = 0, sumSq = 0, sumUp = 0, sumDn = 0;
+                for (let x = vx[0]; x <= vx[7]; x += stepX) {
+                    const g = gray[row + x];
+                    if (isNeutral[row + x]) nHits++;
+                    sum += g;
+                    sumSq += g * g;
+                    sumUp += gray[rowUp + x];
+                    sumDn += gray[rowDn + x];
+                    total++;
+                }
+                if (!total) continue;
+                const nRatio = nHits / total;
+                if (nRatio <= 0.85) continue;
+                const mean = sum / total;
+                const variance = Math.max(0, sumSq / total - mean * mean);
+                const std = Math.sqrt(variance);
+                if (std >= 6.5) continue;
+                const diffUp = (sumUp / total) - mean;
+                const diffDn = (sumDn / total) - mean;
+                if (diffUp >= 3.0 || diffDn >= 3.0) {
+                    hEdge[y] = nRatio * Math.max(diffUp, diffDn);
+                    candY.push(y);
+                }
+            }
+
+            const hyAll = mallaAgruparPicos(candY, hEdge, Math.max(4, Math.round(H * 0.008)));
+
+            // Verifica si entre ya y yb realmente existen divisores verticales de calendario (descarta barras del navegador)
+            function tieneDivisoresVerticales(ya, yb) {
+                if (yb - ya < 20) return false;
+                const yaI = ya + 6, ybI = yb - 6;
+                const st = Math.max(1, Math.floor((ybI - yaI) / 40));
+                let colsOk = 0;
+                for (let c = 1; c <= 6; c++) {
+                    const cx = vx[c];
+                    let hits = 0, tot = 0;
+                    for (let y = yaI; y < ybI; y += st) {
+                        const row = y * W;
+                        if (isNeutral[row + cx] || (cx > 0 && isNeutral[row + cx - 1]) || (cx + 1 < W && isNeutral[row + cx + 1])) {
+                            hits++;
+                        }
+                        tot++;
+                    }
+                    if (tot > 0 && hits / tot > 0.70) colsOk++;
+                }
+                return colsOk >= 4;
+            }
+
+            // 3. Mejor progresión aritmética de filas de semanas
+            let bestSeq = [], bestSeqScore = -1;
+            for (let i = 0; i < hyAll.length; i++) {
+                for (let j = i + 1; j < hyAll.length; j++) {
+                    const d = hyAll[j] - hyAll[i];
+                    if (d < colW * 0.70 || d > colW * 2.50) continue;
+                    if (!tieneDivisoresVerticales(hyAll[i], hyAll[j])) continue;
+
+                    const seq = [hyAll[i], hyAll[j]];
+                    while (true) {
+                        const target = seq[seq.length - 1] + d;
+                        const tol = Math.max(5, 0.07 * d);
+                        let bestNxt = -1, bestDist = 1e9;
+                        for (let k = 0; k < hyAll.length; k++) {
+                            const dist = Math.abs(hyAll[k] - target);
+                            if (dist <= tol && dist < bestDist) {
+                                bestDist = dist;
+                                bestNxt = hyAll[k];
+                            }
+                        }
+                        if (bestNxt === -1) break;
+                        if (!tieneDivisoresVerticales(seq[seq.length - 1], bestNxt)) break;
+                        seq.push(bestNxt);
+                    }
+
+                    const tieneCabecera = hyAll.some(y => (seq[0] - y) >= colW * 0.15 && (seq[0] - y) <= colW * 0.65);
+                    const score = seq.length * 10 + (tieneCabecera ? 3 : 0);
+                    if (score > bestSeqScore) {
+                        bestSeqScore = score;
+                        bestSeq = seq;
+                    }
+                }
+            }
+
+            let weekYs = bestSeq.slice();
+            const exactoY = weekYs.length >= 4;
+            if (weekYs.length >= 2) {
+                const diffs = [];
+                for (let i = 1; i < weekYs.length; i++) diffs.push(weekYs[i] - weekYs[i - 1]);
+                diffs.sort((a, b) => a - b);
+                const medH = diffs[Math.floor(diffs.length / 2)];
+                while (weekYs.length < 7 && weekYs[weekYs.length - 1] + medH * 0.40 < H) {
+                    weekYs.push(Math.min(H - 1, Math.round(weekYs[weekYs.length - 1] + medH)));
+                }
+            } else {
+                const topY = Math.round(H * 0.22);
+                const rowH = Math.round(H * 0.125);
+                weekYs = [];
+                for (let r = 0; r <= 6; r++) weekYs.push(Math.min(H - 1, topY + r * rowH));
+            }
+
+            return { vx, weekYs, colW, exacto: exactoX && exactoY };
+        }
+
+        // Clasificador visual estricto: separa verde menta 'L' de tarjetas celestes y pastillas azules 'DLDE'
+        function mallaInspeccionarCelda(ctx, W, H, x0, y0, x1, y1) {
+            const cw = Math.max(4, x1 - x0);
+            const ch = Math.max(4, y1 - y0);
+            const sx = Math.max(0, Math.floor(x0 + cw * 0.12));
+            const sy = Math.max(0, Math.floor(y0 + ch * 0.30));
+            const ex = Math.min(W, Math.floor(x0 + cw * 0.88));
+            const ey = Math.min(H, Math.floor(y0 + ch * 0.88));
+            const sw = ex - sx, sh = ey - sy;
+            if (sw < 4 || sh < 4) return { clase: "vacio" };
+
+            const data = ctx.getImageData(sx, sy, sw, sh).data;
+            let verdeMenta = 0, textoOscuro = 0, pastillaAzul = 0, total = 0;
+
+            for (let i = 0; i < data.length; i += 4) {
+                const r = data[i], g = data[i + 1], b = data[i + 2];
+                total++;
+                // Verde menta real de descanso 'L' (G domina sobre R en >25 Y sobre B en >10)
+                if (g > 180 && (g - r) > 25 && (g - b) > 10) verdeMenta++;
+                // Tinta oscura de dígitos de hora (azul marino oscuro o negro)
+                if (r < 105 && g < 105 && b < 145) textoOscuro++;
+                // Pastilla azul (ej. DLDE)
+                if (b > 130 && (b - r) > 55 && r < 95) pastillaAzul++;
+            }
+
+            if (!total) return { clase: "vacio" };
+            const rVerde = verdeMenta / total;
+            const rOscuro = textoOscuro / total;
+            const rAzul = pastillaAzul / total;
+
+            if (rVerde > 0.25) return { clase: "descanso", rVerde, rOscuro, rAzul };
+            if (rOscuro > 0.025 || rAzul > 0.08) return { clase: "turno", rVerde, rOscuro, rAzul };
+            return { clase: "vacio", rVerde, rOscuro, rAzul };
+        }
+
+        // Aísla SOLO la primera línea de tinta oscura (la hora) excluyendo la pastilla azul 'DLDE'
+        function mallaCrearRecorteHora(sourceCanvas, sourceCtx, x0, y0, x1, y1) {
+            const W = sourceCanvas.width, H = sourceCanvas.height;
+            const cw = Math.max(8, x1 - x0);
+            const ch = Math.max(8, y1 - y0);
+            const rx0 = Math.max(0, Math.floor(x0 + cw * 0.04));
+            const rx1 = Math.min(W, Math.floor(x1 - cw * 0.04));
+            const ry0 = Math.max(0, Math.floor(y0 + ch * 0.30));
+            const ry1 = Math.min(H, Math.floor(y0 + ch * 0.85));
+            const pw = rx1 - rx0, ph = ry1 - ry0;
+            if (pw < 8 || ph < 8) return null;
+
+            const data = sourceCtx.getImageData(rx0, ry0, pw, ph).data;
+            const ink = new Uint8Array(pw * ph);
+            const rowCounts = new Int32Array(ph);
+
+            for (let y = 0; y < ph; y++) {
+                let cnt = 0;
+                for (let x = 0; x < pw; x++) {
+                    const idx = (y * pw + x) * 4;
+                    const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+                    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                    const esPastillaAzul = (b > 125 && g > 95 && r < 65);
+                    if (lum < 128 && !esPastillaAzul) {
+                        ink[y * pw + x] = 1;
+                        cnt++;
+                    }
+                }
+                rowCounts[y] = cnt;
+            }
+
+            // Agrupar filas con tinta en líneas de texto
+            const lines = [];
+            for (let y = 0; y < ph; y++) {
+                if (rowCounts[y] >= 2) {
+                    if (!lines.length || y > lines[lines.length - 1][1] + 2) {
+                        lines.push([y, y]);
+                    } else {
+                        lines[lines.length - 1][1] = y;
+                    }
+                }
+            }
+            const valid = lines.filter(ln => (ln[1] - ln[0] + 1) >= 4);
+            if (!valid.length) return null;
+
+            // La primera línea dentro del bloque de turno es SIEMPRE la hora
+            const tLine = valid[0];
+            const ty0 = Math.max(0, tLine[0] - 3);
+            const ty1 = Math.min(ph, tLine[1] + 4);
+
+            let minX = pw, maxX = -1;
+            for (let y = ty0; y < ty1; y++) {
+                for (let x = 0; x < pw; x++) {
+                    if (ink[y * pw + x]) {
+                        if (x < minX) minX = x;
+                        if (x > maxX) maxX = x;
+                    }
+                }
+            }
+            if (maxX <= minX) return null;
+            const tx0 = Math.max(0, minX - 2);
+            const tx1 = Math.min(pw, maxX + 3);
+            const bw = tx1 - tx0, bh = ty1 - ty0;
+
+            const scale = 3;
+            const pad = 16;
+            const out = document.createElement("canvas");
+            out.width = bw * scale + pad * 2;
+            out.height = bh * scale + pad * 2;
+            const octx = out.getContext("2d");
+            octx.fillStyle = "#ffffff";
+            octx.fillRect(0, 0, out.width, out.height);
+            octx.fillStyle = "#000000";
+
+            for (let y = 0; y < bh; y++) {
+                for (let x = 0; x < bw; x++) {
+                    if (ink[(ty0 + y) * pw + (tx0 + x)]) {
+                        octx.fillRect(pad + x * scale, pad + y * scale, scale, scale);
+                    }
+                }
+            }
+
+            return { canvas: out, timeBottomAbsY: ry0 + ty1 };
+        }
+
+        // Aísla el código de puesto debajo de la hora: texto blanco en pastilla azul ('DLDE') o texto oscuro ('ARAA', 'ARZ3')
+        function mallaCrearRecortePuesto(sourceCanvas, sourceCtx, x0, y0, x1, y1, timeBottomAbsY) {
+            const W = sourceCanvas.width, H = sourceCanvas.height;
+            const cw = Math.max(8, x1 - x0);
+            const ch = Math.max(8, y1 - y0);
+            const rx0 = Math.max(0, Math.floor(x0 + cw * 0.04));
+            const rx1 = Math.min(W, Math.floor(x1 - cw * 0.04));
+            const ry0 = Math.max(0, Math.min(H, timeBottomAbsY));
+            const ry1 = Math.min(H, Math.floor(y0 + ch * 0.93));
+            const pw = rx1 - rx0, ph = ry1 - ry0;
+            if (pw < 8 || ph < 8) return null;
+
+            const data = sourceCtx.getImageData(rx0, ry0, pw, ph).data;
+            let blueCount = 0;
+            let py0 = ph, py1 = -1, px0 = pw, px1 = -1;
+
+            for (let y = 0; y < ph; y++) {
+                for (let x = 0; x < pw; x++) {
+                    const idx = (y * pw + x) * 4;
+                    const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+                    if (b > 120 && g > 85 && r < 65 && (b - r) > 55) {
+                        blueCount++;
+                        if (y < py0) py0 = y;
+                        if (y > py1) py1 = y;
+                        if (x < px0) px0 = x;
+                        if (x > px1) px1 = x;
+                    }
+                }
+            }
+
+            let bw = 0, bh = 0, ink = null;
+            if (blueCount / (pw * ph) > 0.12 && py1 > py0 + 4 && px1 > px0 + 6) {
+                // Pastilla azul con texto blanco interior (ej. DLDE)
+                const yA = py0 + 2, yB = py1 - 1;
+                const xA = px0 + 3, xB = px1 - 2;
+                bw = Math.max(0, xB - xA);
+                bh = Math.max(0, yB - yA);
+                if (bw < 6 || bh < 4) return null;
+                ink = new Uint8Array(bw * bh);
+                let hits = 0;
+                for (let y = 0; y < bh; y++) {
+                    for (let x = 0; x < bw; x++) {
+                        const idx = ((yA + y) * pw + (xA + x)) * 4;
+                        const lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+                        if (lum > 155) { ink[y * bw + x] = 1; hits++; }
+                    }
+                }
+                if (hits < 6) return null;
+            } else {
+                // Texto oscuro directo debajo de la hora (ej. ARAA, ARZ3)
+                let minY = ph, maxY = -1, minX = pw, maxX = -1, hits = 0;
+                const tmp = new Uint8Array(pw * ph);
+                for (let y = 0; y < ph; y++) {
+                    for (let x = 0; x < pw; x++) {
+                        const idx = (y * pw + x) * 4;
+                        const lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+                        if (lum < 128) {
+                            tmp[y * pw + x] = 1;
+                            hits++;
+                            if (y < minY) minY = y;
+                            if (y > maxY) maxY = y;
+                            if (x < minX) minX = x;
+                            if (x > maxX) maxX = x;
+                        }
+                    }
+                }
+                if (hits < 6 || maxY <= minY) return null;
+                const yA = Math.max(0, minY - 2), yB = Math.min(ph, maxY + 3);
+                const xA = Math.max(0, minX - 2), xB = Math.min(pw, maxX + 3);
+                bw = xB - xA; bh = yB - yA;
+                ink = new Uint8Array(bw * bh);
+                for (let y = 0; y < bh; y++) {
+                    for (let x = 0; x < bw; x++) {
+                        ink[y * bw + x] = tmp[(yA + y) * pw + (xA + x)];
+                    }
+                }
+            }
+
+            const scale = 3;
+            const pad = 14;
+            const out = document.createElement("canvas");
+            out.width = bw * scale + pad * 2;
+            out.height = bh * scale + pad * 2;
+            const octx = out.getContext("2d");
+            octx.fillStyle = "#ffffff";
+            octx.fillRect(0, 0, out.width, out.height);
+            octx.fillStyle = "#000000";
+            for (let y = 0; y < bh; y++) {
+                for (let x = 0; x < bw; x++) {
+                    if (ink[y * bw + x]) octx.fillRect(pad + x * scale, pad + y * scale, scale, scale);
+                }
+            }
+            return out;
+        }
+
+        // Extrae la hora de INICIO (ignora sufijos como "-14" y recupera bordes cortados como "20:0(")
+        function mallaParsearHoraInicio(textoRaw) {
+            const s = String(textoRaw || "").replace(/\s+/g, " ").trim();
+            if (!s) return null;
+
+            // Si viene "13:00-14", nos quedamos con la parte izquierda antes del guion si ya tiene ":"
+            const antesGuion = s.includes(":") ? s.split("-")[0].trim() : s;
+
+            // 1. Formato HH:MM normal o con último dígito "0" cortado (ej. "20:0(", "20:0")
+            const mNorm = antesGuion.match(/([01]?\d|2[0-3])\s*[:.;]\s*([0-5])\s*([0-9(])?/);
+            if (mNorm) {
+                const hh = Number(mNorm[1]);
+                const m1 = mNorm[2];
+                let m2 = mNorm[3] || "0";
+                if (!/^\d$/.test(m2)) m2 = "0";
+                return p2(hh) + ":" + m1 + m2;
+            }
+
+            // 2. Fallback si se omitió ":" (ej. "1300-14", "2030", "1930")
+            const limpio4 = s.replace(/\(/g, "0");
+            const m4 = limpio4.match(/\b([01]\d|2[0-3])([0-5]\d)(?:\b|-)/);
+            if (m4) return m4[1] + ":" + m4[2];
+
+            // 3. Fallback si leyó 3 dígitos con cero final cortado (ej. "200" -> "20:00")
+            const m3 = s.match(/\b(06|07|08|12|13|14|16|19|20|21|22)([03])\b/);
+            if (m3) return m3[1] + ":" + m3[2] + "0";
+
+            return null;
+        }
+
+        function mallaParsearPuesto(textoRaw) {
+            const tokens = String(textoRaw || "").toUpperCase().match(/\b[A-Z]{2,5}[A-Z0-9]{0,3}\b/g) || [];
+            const ignorar = new Set(["LUN", "MAR", "MIE", "JUE", "VIE", "SAB", "DOM", "SAI", "HOY"]);
+            for (let i = 0; i < tokens.length; i++) {
+                if (!ignorar.has(tokens[i]) && !/^\d+$/.test(tokens[i])) return tokens[i];
+            }
+            return "";
+        }
+
+        // Lee el encabezado superior de la imagen (ej. "noviembre de 2026") para fijar el mes automáticamente
+        async function mallaDetectarMesCabecera(canvas, worker, topGridY) {
+            const W = canvas.width, H = canvas.height;
+            const cropH = Math.min(Math.floor(H * 0.25), Math.max(30, topGridY - 12));
+            if (cropH < 24) return null;
+
+            const out = document.createElement("canvas");
+            out.width = W * 2;
+            out.height = cropH * 2;
+            const octx = out.getContext("2d");
+            octx.fillStyle = "#ffffff";
+            octx.fillRect(0, 0, out.width, out.height);
+            octx.drawImage(canvas, 0, 0, W, cropH, 0, 0, out.width, out.height);
+
+            try {
+                await worker.setParameters({
+                    tessedit_pageseg_mode: "6",
+                    tessedit_char_whitelist: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzáéíóúÁÉÍÓÚ0123456789 "
+                });
+                const { data } = await worker.recognize(out);
+                const txt = (data.text || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+                const mesesNorm = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+                let mesIdx = -1;
+                for (let i = 0; i < mesesNorm.length; i++) {
+                    if (txt.includes(mesesNorm[i])) { mesIdx = i + 1; break; }
+                }
+                const mAnio = txt.match(/\b(202[3-9]|203[0-5])\b/);
+                if (mesIdx !== -1 && mAnio) {
+                    return mAnio[1] + "-" + p2(mesIdx);
+                }
+            } catch (_) { }
+            return null;
+        }
+
+        async function mallaAnalizarCanvas(canvas, forzarMesUsuario = false) {
+            const ctx = canvas.getContext("2d", { willReadFrequently: true });
+            const W = canvas.width, H = canvas.height;
+            const estadoBox = $("mallaOcrEstado");
+            const estadoTxt = $("mallaOcrTexto");
+            const estadoPct = $("mallaOcrPct");
+            const estadoFill = $("mallaOcrFill");
+            const avisoBox = $("mallaAvisoMes");
+
+            estadoBox.style.display = "block";
+            $("mallaResultadosBox").style.display = "none";
+            avisoBox.style.display = "none";
+            estadoFill.style.background = "var(--primary)";
+            estadoTxt.textContent = "Detectando cuadrícula del calendario...";
+            estadoPct.textContent = "8%";
+            estadoFill.style.width = "8%";
+
+            const grilla = mallaDetectarGrilla(canvas, ctx);
+            const durMins = mallaParseDuracionMinutos($("mallaDuracion").value);
+            const avisos = [];
+
+            let worker = null;
+            let ocrDisponible = true;
+            try {
+                estadoTxt.textContent = "Iniciando motor OCR...";
+                estadoPct.textContent = "14%";
+                estadoFill.style.width = "14%";
+                const Tesseract = await mallaCargarTesseract();
+                worker = await Tesseract.createWorker("eng");
+            } catch (err) {
+                ocrDisponible = false;
+            }
+
+            // Si la imagen tiene encabezado con mes y año (ej. "noviembre de 2026"), autoseleccionarlo
+            if (worker && !forzarMesUsuario && grilla.weekYs.length) {
+                estadoTxt.textContent = "Verificando mes en encabezado...";
+                const mesDetectado = await mallaDetectarMesCabecera(canvas, worker, grilla.weekYs[0]);
+                if (mesDetectado) {
+                    $("mallaMes").value = mesDetectado;
+                    const [ay, am] = ym(mesDetectado);
+                    avisos.push(`✅ <strong>Mes detectado automáticamente:</strong> ${MES[am - 1]} de ${ay}.`);
+                }
+            }
+
+            const mesSel = $("mallaMes").value || M_turnos || M;
+            const [anio, mesNum] = ym(mesSel);
+            const diasEnMes = new Date(anio, mesNum, 0).getDate();
+            const primerDow = (new Date(anio, mesNum - 1, 1).getDay() + 6) % 7;
+
+            // Verificar alineación de la semana 1
+            let primeraColActiva = -1;
+            if (grilla.weekYs.length >= 2) {
+                for (let c = 0; c < 7; c++) {
+                    const insp = mallaInspeccionarCelda(ctx, W, H, grilla.vx[c], grilla.weekYs[0], grilla.vx[c + 1], grilla.weekYs[1]);
+                    if (insp.clase !== "vacio") { primeraColActiva = c; break; }
+                }
+            }
+            if (primeraColActiva !== -1 && primeraColActiva !== primerDow) {
+                const diasNom = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"];
+                const sugeridos = [];
+                for (let m = 1; m <= 12; m++) {
+                    const d1 = (new Date(anio, m - 1, 1).getDay() + 6) % 7;
+                    if (d1 === primeraColActiva) sugeridos.push(MES[m - 1] + " " + anio);
+                }
+                avisos.push(
+                    `⚠️ <strong>Revisa el "Mes de la malla":</strong> en la imagen la programación inicia en <strong>${diasNom[primeraColActiva]}</strong>, pero ${MES[mesNum - 1]} ${anio} inicia en ${diasNom[primerDow]}.`
+                    + (sugeridos.length ? ` En ${anio} inician en ${diasNom[primeraColActiva]}: <strong>${sugeridos.join(", ")}</strong>.` : "")
+                );
+            }
+
+            // Paso 1: Clasificación visual exacta de todos los días del mes
+            const celdasMes = [];
+            const celdasTurno = [];
+            for (let dia = 1; dia <= diasEnMes; dia++) {
+                const idx = primerDow + (dia - 1);
+                const fila = Math.floor(idx / 7);
+                const col = idx % 7;
+                const fechaISO = mesSel + "-" + p2(dia);
+
+                if (fila + 1 >= grilla.weekYs.length) {
+                    celdasMes.push({ f: fechaISO, dia, tipo: "omitir", e: "", s: "", nota: "", revisar: false });
+                    continue;
+                }
+
+                const x0 = grilla.vx[col], x1 = grilla.vx[col + 1];
+                const y0 = grilla.weekYs[fila], y1 = grilla.weekYs[fila + 1];
+                const insp = mallaInspeccionarCelda(ctx, W, H, x0, y0, x1, y1);
+
+                if (insp.clase === "descanso") {
+                    celdasMes.push({ f: fechaISO, dia, tipo: "descanso", e: "", s: "", nota: "Descanso malla (L)", revisar: false });
+                } else if (insp.clase === "turno") {
+                    const reg = { f: fechaISO, dia, tipo: "turno", e: "", s: "", nota: "", revisar: false };
+                    celdasMes.push(reg);
+                    celdasTurno.push({ reg, x0, y0, x1, y1 });
+                } else {
+                    celdasMes.push({ f: fechaISO, dia, tipo: "omitir", e: "", s: "", nota: "", revisar: false });
+                }
+            }
+
+            // Paso 2: Lectura OCR enfocada por franja aislada (hora + puesto por separado)
+            if (celdasTurno.length > 0) {
+                if (ocrDisponible && worker) {
+                    try {
+                        // 2A. Leer todas las horas de inicio en modo línea única (PSM 7) con lista blanca numérica
+                        await worker.setParameters({
+                            tessedit_pageseg_mode: "7",
+                            tessedit_char_whitelist: "0123456789:-("
+                        });
+
+                        const recortesPuesto = [];
+                        for (let i = 0; i < celdasTurno.length; i++) {
+                            const item = celdasTurno[i];
+                            const pct = Math.round(20 + ((i + 1) / celdasTurno.length) * 58);
+                            estadoTxt.textContent = `Leyendo hora del día ${item.reg.dia} (${i + 1}/${celdasTurno.length})...`;
+                            estadoPct.textContent = pct + "%";
+                            estadoFill.style.width = pct + "%";
+
+                            const recHora = mallaCrearRecorteHora(canvas, ctx, item.x0, item.y0, item.x1, item.y1);
+                            if (recHora) {
+                                const { data } = await worker.recognize(recHora.canvas);
+                                const hora = mallaParsearHoraInicio(data.text);
+                                if (hora) {
+                                    item.reg.e = hora;
+                                    item.reg.s = mallaSumarMinutosHora(hora, durMins);
+                                } else {
+                                    item.reg.revisar = true;
+                                }
+                                const recPuesto = mallaCrearRecortePuesto(canvas, ctx, item.x0, item.y0, item.x1, item.y1, recHora.timeBottomAbsY);
+                                if (recPuesto) recortesPuesto.push({ reg: item.reg, canvas: recPuesto });
+                            } else {
+                                item.reg.revisar = true;
+                            }
+                        }
+
+                        // 2B. Leer código de puesto (DLDE, ARAA, ARZ3) en modo línea única alfanumérica
+                        if (recortesPuesto.length > 0) {
+                            await worker.setParameters({
+                                tessedit_pageseg_mode: "7",
+                                tessedit_char_whitelist: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+                            });
+                            for (let i = 0; i < recortesPuesto.length; i++) {
+                                const pct = Math.round(78 + ((i + 1) / recortesPuesto.length) * 20);
+                                estadoTxt.textContent = `Leyendo puestos (${i + 1}/${recortesPuesto.length})...`;
+                                estadoPct.textContent = pct + "%";
+                                estadoFill.style.width = pct + "%";
+                                const { data } = await worker.recognize(recortesPuesto[i].canvas);
+                                const p = mallaParsearPuesto(data.text);
+                                if (p) recortesPuesto[i].reg.nota = p;
+                            }
+                        }
+                    } catch (err) {
+                        avisos.push("⚠️ Hubo una interrupción leyendo algunas horas; revisa las filas resaltadas en amarillo.");
+                        celdasTurno.forEach(it => { if (!it.reg.e) it.reg.revisar = true; });
+                    } finally {
+                        try { await worker.terminate(); } catch (_) { }
+                    }
+
+                    const sinHora = celdasTurno.filter(it => !it.reg.e).length;
+                    if (sinHora > 0) {
+                        avisos.push(`💡 ${sinHora} turno${sinHora > 1 ? "s" : ""} resaltado${sinHora > 1 ? "s" : ""} en amarillo requiere${sinHora > 1 ? "n" : ""} confirmar la hora de entrada.`);
+                    }
+                } else {
+                    avisos.push("⚠️ Sin conexión a internet para el lector OCR. Se detectaron exactamente tus días de turno y descansos (L); completa la hora de entrada en las filas amarillas.");
+                    celdasTurno.forEach(item => { item.reg.revisar = true; });
+                }
+            } else if (worker) {
+                try { await worker.terminate(); } catch (_) { }
+            }
+
+            estadoBox.style.display = "none";
+            if (avisos.length) {
+                avisoBox.className = avisos.every(a => a.startsWith("✅")) ? "malla-ok-box" : "malla-warn-box";
+                avisoBox.innerHTML = avisos.join("<br>");
+                avisoBox.style.display = "block";
+            }
+
+            mallaRenderizarTabla(celdasMes);
+        }
+
+        function mallaRenderizarTabla(registros) {
+            const tbody = $("mallaTablaBody");
+            tbody.innerHTML = "";
+
+            registros.forEach(reg => {
+                const dow = new Date(reg.f + "T12:00:00").getDay();
+                const esDomOFest = dow === 0 || Boolean(esFestivoColombia(reg.f));
+                const tr = document.createElement("tr");
+                tr.dataset.fecha = reg.f;
+                if (reg.revisar) tr.className = "malla-row-warn";
+
+                tr.innerHTML = `
+                    <td style="font-weight:700; white-space:nowrap; ${esDomOFest ? "color:#ef4444;" : ""}">${reg.dia} <small style="font-weight:500; opacity:0.75">${"DLMXJVS"[dow]}</small></td>
+                    <td>
+                        <select class="malla-sel-tipo">
+                            <option value="turno" ${reg.tipo === "turno" ? "selected" : ""}>💼 Turno</option>
+                            <option value="descanso" ${reg.tipo === "descanso" ? "selected" : ""}>🏖️ Libre (L)</option>
+                            <option value="ausencia" ${reg.tipo === "ausencia" ? "selected" : ""}>🚫 Ausencia</option>
+                            <option value="incapacidad" ${reg.tipo === "incapacidad" ? "selected" : ""}>🩺 Incap.</option>
+                            <option value="omitir" ${reg.tipo === "omitir" ? "selected" : ""}>— Omitir</option>
+                        </select>
+                    </td>
+                    <td><input type="time" class="malla-in-e" value="${esc(reg.e)}" ${reg.tipo !== "turno" ? "disabled" : ""}></td>
+                    <td><input type="time" class="malla-in-s" value="${esc(reg.s)}" ${reg.tipo !== "turno" ? "disabled" : ""}></td>
+                    <td><input type="text" class="malla-in-nota" value="${esc(reg.nota)}" placeholder="Ej. DLDE"></td>
+                `;
+
+                const selTipo = tr.querySelector(".malla-sel-tipo");
+                const inE = tr.querySelector(".malla-in-e");
+                const inS = tr.querySelector(".malla-in-s");
+
+                selTipo.onchange = () => {
+                    const esTurno = selTipo.value === "turno";
+                    inE.disabled = !esTurno;
+                    inS.disabled = !esTurno;
+                    if (!esTurno) tr.classList.remove("malla-row-warn");
+                    if (esTurno && inE.value && !inS.value) {
+                        inS.value = mallaSumarMinutosHora(inE.value, mallaParseDuracionMinutos($("mallaDuracion").value));
+                    }
+                    mallaActualizarContador();
+                };
+
+                inE.onchange = () => {
+                    if (inE.value) {
+                        inS.value = mallaSumarMinutosHora(inE.value, mallaParseDuracionMinutos($("mallaDuracion").value));
+                        tr.classList.remove("malla-row-warn");
+                    }
+                };
+
+                tbody.appendChild(tr);
+            });
+
+            mallaActualizarContador();
+            $("mallaResultadosBox").style.display = "block";
+        }
+
+        function mallaActualizarContador() {
+            let t1 = 0, l1 = 0, t2 = 0, l2 = 0;
+            $("mallaTablaBody").querySelectorAll("tr").forEach(tr => {
+                const dia = Number(tr.dataset.fecha.slice(8));
+                const v = tr.querySelector(".malla-sel-tipo").value;
+                if (dia <= 15) {
+                    if (v === "turno") t1++;
+                    else if (v === "descanso") l1++;
+                } else {
+                    if (v === "turno") t2++;
+                    else if (v === "descanso") l2++;
+                }
+            });
+            const durMins = mallaParseDuracionMinutos($("mallaDuracion").value);
+            $("mallaResumenDetectado").textContent = `1ª Q: ${t1}T / ${l1}L · 2ª Q: ${t2}T / ${l2}L (Total: ${t1 + t2} turnos, ${l1 + l2} libres)`;
+            $("btnRecalcularSalidasMalla").textContent = "🔄 Recalcular salidas (+" + mallaFormatearMinutosHM(durMins) + ")";
+        }
+
+        if ($("btnRecalcularSalidasMalla")) {
+            $("btnRecalcularSalidasMalla").onclick = () => {
+                const durMins = mallaParseDuracionMinutos($("mallaDuracion").value);
+                $("mallaTablaBody").querySelectorAll("tr").forEach(tr => {
+                    if (tr.querySelector(".malla-sel-tipo").value === "turno") {
+                        const e = tr.querySelector(".malla-in-e").value;
+                        if (RX_HORA.test(e)) tr.querySelector(".malla-in-s").value = mallaSumarMinutosHora(e, durMins);
+                    }
+                });
+                mallaActualizarContador();
+                mostrarToast("Salidas recalculadas con +" + mallaFormatearMinutosHM(durMins));
+            };
+        }
+
+        if ($("mallaDuracion")) {
+            $("mallaDuracion").addEventListener("change", mallaActualizarContador);
+        }
+
+        if ($("btnConfirmarImportMalla")) {
+            $("btnConfirmarImportMalla").onclick = () => {
+                const filas = $("mallaTablaBody").querySelectorAll("tr");
+                const reemplazar = $("chkMallaReemplazar").checked;
+                let guardados = 0, omitidosPorHora = 0;
+
+                filas.forEach(tr => {
+                    const fStr = tr.dataset.fecha;
+                    const tipo = tr.querySelector(".malla-sel-tipo").value;
+                    if (tipo === "omitir") return;
+
+                    const e = tr.querySelector(".malla-in-e").value;
+                    const s = tr.querySelector(".malla-in-s").value;
+                    const nota = tr.querySelector(".malla-in-nota").value.trim().slice(0, 60);
+
+                    if (tipo === "turno" && (!RX_HORA.test(e) || !RX_HORA.test(s) || e === s)) {
+                        omitidosPorHora++;
+                        return;
+                    }
+
+                    const m = fStr.slice(0, 7);
+                    const q = Number(fStr.slice(8)) <= 15 ? 1 : 2;
+                    const k = K(m, q);
+                    const r = S.q[k] || (S.q[k] = { h: {}, otras: 0, bono: 0, dias: [] });
+
+                    const yaExiste = (r.dias || []).some(d => d.f === fStr);
+                    if (yaExiste && !reemplazar) return;
+
+                    r.dias = (r.dias || []).filter(d => d.f !== fStr);
+                    if (tipo === "turno") {
+                        r.dias.push({ f: fStr, tipo: "turno", e, s, ...(nota ? { nota } : {}) });
+                    } else if (tipo === "descanso") {
+                        r.dias.push({ f: fStr, tipo: "descanso", nota: nota || "Descanso malla (L)" });
+                    } else if (tipo === "ausencia") {
+                        r.dias.push({ f: fStr, tipo: "ausencia", nota, descSal: true, descAux: true });
+                    } else if (tipo === "incapacidad") {
+                        r.dias.push({ f: fStr, tipo: "incapacidad", pct: 66.67, nota, descAux: true });
+                    }
+                    r.dias.sort((a, b) => (a.f < b.f ? -1 : 1));
+                    guardados++;
+                });
+
+                if (!guardados) {
+                    mostrarToast(omitidosPorHora ? "⚠️ Completa las horas de entrada antes de guardar" : "⚠️ No hay días nuevos para guardar");
+                    return;
+                }
+
+                const mesImport = $("mallaMes").value || M_turnos || M;
+                M_turnos = mesImport;
+                if ($("mesTurnos")) $("mesTurnos").value = mesImport;
+                try { LS.setItem("ultimo_mes_turnos", mesImport); } catch (_) { }
+
+                guardar(true);
+                pintarGrid();
+                jornadas();
+                pintar();
+                historial();
+                cargarDetalles();
+                mallaCerrarModal();
+                mostrarToast(`✅ Malla guardada (${guardados} días)` + (omitidosPorHora ? ` · ${omitidosPorHora} sin hora` : ""));
+            };
+        }
+
+        const MENSAJE_ACTUALIZACION = "Hola William Gomez te invita a probar su nueva version XD";
+        function mostrarAvisoActualizacion() {
+            if (!document.body) return null;
+            const existente = document.getElementById("avisoActualizacion");
+            if (existente) return existente;
+
+            const aviso = document.createElement("div");
+            aviso.id = "avisoActualizacion";
+            aviso.setAttribute("role", "status");
+            aviso.setAttribute("aria-live", "polite");
+
+            const msg = document.createElement("span");
+            msg.className = "aviso-act-msg";
+            msg.textContent = MENSAJE_ACTUALIZACION;
+
+            const acciones = document.createElement("div");
+            acciones.className = "aviso-act-acciones";
+
+            const btnRecargar = document.createElement("button");
+            btnRecargar.type = "button";
+            btnRecargar.id = "btnRecargarApp";
+            btnRecargar.className = "aviso-act-btn";
+            btnRecargar.textContent = "Recargar";
+            btnRecargar.addEventListener("click", () => location.reload());
+
+            const btnCerrar = document.createElement("button");
+            btnCerrar.type = "button";
+            btnCerrar.id = "btnCerrarAvisoAct";
+            btnCerrar.className = "aviso-act-cerrar";
+            btnCerrar.setAttribute("aria-label", "Cerrar aviso de actualización");
+            btnCerrar.textContent = "✕";
+            btnCerrar.addEventListener("click", () => aviso.remove());
+
+            acciones.append(btnRecargar, btnCerrar);
+            aviso.append(msg, acciones);
+            document.body.appendChild(aviso);
+            return aviso;
+        }
+
         // Registrar Service Worker para soporte PWA cuando esté servido por http/https
         if ("serviceWorker" in navigator && (location.protocol === "http:" || location.protocol === "https:")) {
+            const hadController = Boolean(navigator.serviceWorker.controller);
+            let swAvisoNotificado = false;
+            const notificarNuevaVersion = () => {
+                if (!hadController || swAvisoNotificado) return;
+                swAvisoNotificado = true;
+                mostrarAvisoActualizacion();
+            };
+
+            navigator.serviceWorker.addEventListener("controllerchange", notificarNuevaVersion);
+
             navigator.serviceWorker.register("sw.js", { scope: "./" })
-                .then(reg => console.log("PWA Service Worker activo:", reg.scope))
+                .then(reg => {
+                    console.log("PWA Service Worker activo:", reg.scope);
+                    if (reg.waiting) notificarNuevaVersion();
+                    reg.addEventListener("updatefound", () => {
+                        const nuevoWorker = reg.installing;
+                        if (!nuevoWorker) return;
+                        nuevoWorker.addEventListener("statechange", () => {
+                            if (nuevoWorker.state === "installed") {
+                                notificarNuevaVersion();
+                            }
+                        });
+                    });
+                    if (typeof reg.update === "function") {
+                        reg.update().catch(() => {});
+                    }
+                })
                 .catch(err => console.warn("PWA Service Worker no registrado:", err));
         }
     </script>

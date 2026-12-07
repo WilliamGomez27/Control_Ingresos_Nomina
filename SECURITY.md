@@ -31,7 +31,7 @@ Si utilizas la sincronización opcional con **GitHub Gist**:
 
 Si descubres una vulnerabilidad o fallo de seguridad:
 1. Por favor **no** la publiques de forma abierta en foros públicos.
-2. Abre un issue confidencial o repórtalo en el repositorio oficial: [https://github.com/WilliamGomez27/Control_ingresos_Nomina/issues](https://github.com/WilliamGomez27/Control_ingresos_Nomina/issues)
+2. Abre un issue confidencial o repórtalo en el repositorio oficial: [https://github.com/WilliamGomez27/Control_Ingresos_Nomina/issues](https://github.com/WilliamGomez27/Control_Ingresos_Nomina/issues)
 3. Describe los pasos necesarios para reproducir el fallo y el impacto potencial.
 
 Las incidencias de seguridad serán revisadas y corregidas a la mayor brevedad.
