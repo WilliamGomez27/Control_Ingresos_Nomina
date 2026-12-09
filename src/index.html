@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#185fa5">
+    <meta name="description"
+        content="Calculadora y control quincenal de ingresos, horas extra, recargos y deducciones laborales en Colombia.">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Mis Ingresos">
+    <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <link rel="manifest" href="manifest.json">
+    <title>Control de Ingresos Laborales | Colombia</title>
+</head>
+
+<body>
+
+    <!-- Encabezado -->
+    <header>
+        <div class="header-inner">
+            <div class="logo-area">
+                <div class="logo-icon" aria-hidden="true">$</div>
+                <div class="logo-text">
+                    <h1>Mis Ingresos</h1>
+                    <small>Control de Ingresos y Nómina Laboral</small>
+                </div>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center;">
+                <!-- Botón Desplegable Info & Soporte -->
+                <div style="position:relative;">
+                    <button id="btnInfoSoporteHeader" class="theme-btn" type="button"
+                        aria-label="Información y soporte técnico" title="Información del desarrollador y soporte técnico">
+                        <span>💬</span> <span id="btnInfoSoporteHeaderTxt">Soporte</span>
+                    </button>
+                    <div id="popoverInfoSoporteHeader" class="info-soporte-popover-payroll" role="dialog" aria-label="Información y soporte técnico">
+                        <div style="display:flex; align-items:center; gap:10px; padding-bottom:10px; border-bottom:1px solid var(--bd); margin-bottom:12px;">
+                            <div style="width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg, #00a3e0, #004b87); display:flex; align-items:center; justify-content:center; font-size:18px; color:#fff;">👨‍💻</div>
+                            <div>
+                                <div style="font-size:14px; font-weight:800; color:var(--tx); line-height:1.2;">William Gómez</div>
+                                <div style="font-size:11px; color:#00a3e0; font-weight:600;">Desarrollo &amp; Soporte Oficial</div>
+                            </div>
+                        </div>
+                        <div style="font-size:12px; margin-bottom:10px;">
+                            <div style="color:var(--tx-muted); font-size:10.5px; text-transform:uppercase; font-weight:700; margin-bottom:2px;">Desarrollo:</div>
+                            <div style="color:var(--tx); font-weight:700;">William Gómez (@WilliamGomez27)</div>
+                        </div>
+                        <div style="font-size:12px; margin-bottom:10px;">
+                            <div style="color:var(--tx-muted); font-size:10.5px; text-transform:uppercase; font-weight:700; margin-bottom:2px;">Dudas y Comentarios:</div>
+                            <a href="mailto:soportewilligomez@gmail.com" style="color:#00a3e0; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
+                                ✉️ soportewilligomez@gmail.com
+                            </a>
+                        </div>
+                        <div style="font-size:12px; margin-bottom:12px;">
+                            <div style="color:var(--tx-muted); font-size:10.5px; text-transform:uppercase; font-weight:700; margin-bottom:2px;">WhatsApp Directo:</div>
+                            <a href="https://wa.me/573123909700?text=Hola%20William,%20tengo%20dudas%20o%20comentarios%20sobre%20Control%20de%20Ingresos%20Laborales" target="_blank" rel="noopener" style="color:#25d366; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
+                                💬 +57 312 390 9700
+                            </a>
+                        </div>
+                        <hr style="border:none; border-top:1px dashed var(--bd); margin:10px 0;">
+                        <div style="font-size:12px; margin-bottom:6px;">
+                            <div style="color:var(--tx-muted); font-size:10.5px; text-transform:uppercase; font-weight:700; margin-bottom:4px;">🚀 Próximos Cambios / Roadmap:</div>
+                            <ul style="margin:0; padding-left:16px; color:var(--tx-muted); font-size:11.5px; line-height:1.4;">
+                                <li>Sincronización en la nube multi-dispositivo</li>
+                                <li>Exportación de comprobante en PDF de alta fidelidad</li>
+                                <li>Módulo de transporte masivo y turnos partidos</li>
+                            </ul>
+                        </div>
+                        <div style="font-size:10px; color:var(--tx-muted); text-align:center; margin-top:10px; padding-top:6px; border-top:1px solid var(--bd);">
+                            Control de Ingresos Laborales · Colombia
+                        </div>
+                    </div>
+                </div>
+                <button id="btnInstalarHeader" class="theme-btn btn-install-header"
+                    aria-label="Instalar app o crear acceso directo" title="Instalar aplicación o crear acceso directo">
+                    <span>📲</span> <span id="btnInstalarHeaderTxt">Instalar</span>
+                </button>
+                <button id="themeToggle" class="theme-btn" aria-label="Cambiar tema de color">
+                    <span id="themeIcon">☀️</span> <span id="themeText">Claro</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido principal -->
+    <main>
+
+        <!-- ================= PESTAÑA 1: RESUMEN / PAGO ================= -->
+        <section id="view-resumen" class="view-section">
+            <!-- Barra de Selección de Período de Pago -->
+            <div class="period-bar" style="margin-bottom:14px">
+                <div>
+                    <label for="mes">Mes de Pago</label>
+                    <input type="month" id="mes">
+                </div>
+                <div>
+                    <label id="lblPeriodoPagoRes">Período de Pago</label>
+                    <div class="q-toggle" id="qToggleResumen" role="group" aria-label="Quincena de pago">
+                        <button type="button" id="q1" class="on">1.ª Quincena</button>
+                        <button type="button" id="q2">2.ª Quincena</button>
+                    </div>
+                    <div class="mensual-pill" id="pillMensualResumen">📅 Pago Mensual (30 días)</div>
+                </div>
+            </div>
+
+            <!-- Tarjeta destacada de Neto -->
+            <div class="neto-banner">
+                <div class="banner-sub">
+                    <span id="cap-fecha">Pago de la 1.ª Quincena</span>
+                    <span id="badge-tipo-pago">Neto a recibir</span>
+                </div>
+                <div class="neto-val" id="neto">$0</div>
+                <div class="prox-cobro">
+                    <span>⏳</span>
+                    <div id="prox">Cargando…</div>
+                </div>
+            </div>
+
+            <!-- Barra visual de proporción de ingresos vs deducciones -->
+            <div class="progress-bar-container">
+                <div class="progress-header">
+                    <span id="prog-base">Devengado: $0</span>
+                    <span id="prog-ded" class="c-ded">Deducciones: $0</span>
+                </div>
+                <div class="multi-progress" title="Proporción de ingresos y deducciones">
+                    <div id="bar-salario" class="multi-progress-bar mc c-salario" style="width: 82.38%;"></div>
+                    <div id="bar-extras" class="multi-progress-bar mc c-extras" style="width: 0%;"></div>
+                    <div id="bar-aux" class="multi-progress-bar mc c-aux" style="width: 11.03%;"></div>
+                    <div id="bar-ded" class="multi-progress-bar mc c-ded" style="width: 6.59%;"></div>
+                </div>
+            </div>
+
+            <!-- Tarjetas de métricas -->
+            <div class="metrics-grid" id="btns"></div>
+
+            <!-- Explicación detallada del concepto seleccionado -->
+            <div class="detail-card" id="info">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px">
+                    <strong id="info-titulo">Salario quincenal ordinario</strong>
+                    <button type="button" class="btn btn-secondary" id="btnToggleDedResumen"
+                        style="display:none; font-size:12px; padding:4px 10px; white-space:nowrap; border-radius:6px">
+                        <span id="lblBtnToggleDedResumen">📋 Editar deducciones ▾</span>
+                    </button>
+                </div>
+                <pre id="info-cuerpo">Cargando…</pre>
+            </div>
+
+            <!-- Panel Desplegable de Edición de Deducciones en Resumen -->
+            <div class="ded-dropdown-card" id="panelDeduccionesResumen" style="display:none">
+                <div
+                    style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid var(--bd)">
+                    <div>
+                        <span style="font-weight:700; font-size:15px">📋 Deducciones de este Pago</span>
+                        <div style="font-size:11.5px; color:var(--tx-muted)" id="subtituloDedPeriodo">1.ª Quincena</div>
+                    </div>
+                    <button type="button" class="btn btn-secondary" id="btnCerrarDedResumen"
+                        style="font-size:11.5px; padding:3px 10px">
+                        Cerrar ▴
+                    </button>
+                </div>
+
+                <p style="font-size:12px; color:var(--tx-muted); margin-bottom:12px">
+                    Ingresa o modifica los descuentos específicos que aplican a esta quincena (se recalculan al
+                    instante):
+                </p>
+
+                <div class="form-grid" style="gap:10px">
+                    <div>
+                        <label for="res_ded_fondo" style="font-size:12px">🏦 Fondo de Empleados / Cooperativa
+                            ($)</label>
+                        <input type="text" id="res_ded_fondo" class="ded-res-input" inputmode="numeric" placeholder="0">
+                    </div>
+                    <div>
+                        <label for="res_ded_sindicato" style="font-size:12px">✊ Cuota Sindical ($)</label>
+                        <input type="text" id="res_ded_sindicato" class="ded-res-input" inputmode="numeric"
+                            placeholder="0">
+                    </div>
+                    <div>
+                        <label for="res_ded_prestamo" style="font-size:12px">💳 Préstamo o Libranza ($)</label>
+                        <input type="text" id="res_ded_prestamo" class="ded-res-input" inputmode="numeric"
+                            placeholder="0">
+                    </div>
+                    <div>
+                        <label for="res_ded_seguro" style="font-size:12px">🛡️ Seguro de Vida / Exequial ($)</label>
+                        <input type="text" id="res_ded_seguro" class="ded-res-input" inputmode="numeric"
+                            placeholder="0">
+                    </div>
+                    <div>
+                        <label for="res_ded_retefuente" style="font-size:12px">🏛️ Retención en la Fuente ($)</label>
+                        <input type="text" id="res_ded_retefuente" class="ded-res-input" inputmode="numeric"
+                            placeholder="0">
+                    </div>
+                    <div>
+                        <label for="res_ded_varias" style="font-size:12px">📦 Otra Deducción ($)</label>
+                        <input type="text" id="res_ded_varias" class="ded-res-input" inputmode="numeric"
+                            placeholder="0">
+                    </div>
+                    <div style="grid-column: span 2">
+                        <label for="res_ded_nota" style="font-size:11.5px">Motivo / Nombre de la otra deducción
+                            (opcional):</label>
+                        <input type="text" id="res_ded_nota" class="ded-res-input"
+                            placeholder="Ej. Casino, Embargo judicial, Ahorro navideño...">
+                    </div>
+                </div>
+
+                <!-- Resumen en vivo de deducciones de ley + otras -->
+                <div class="ded-summary-box">
+                    <div class="ded-summary-row">
+                        <span>Aporte a Salud (4% obligatorio):</span>
+                        <strong id="res_sa_val">$0</strong>
+                    </div>
+                    <div class="ded-summary-row">
+                        <span>Aporte a Pensión (4% obligatorio):</span>
+                        <strong id="res_pe_val">$0</strong>
+                    </div>
+                    <div class="ded-summary-row" id="res_fila_fsp" style="display:none">
+                        <span>Fondo de Solidaridad Pensional:</span>
+                        <strong id="res_so_val">$0</strong>
+                    </div>
+                    <div class="ded-summary-row" style="color:var(--primary)">
+                        <span>Otras deducciones digitadas:</span>
+                        <strong id="res_otras_tot">$0</strong>
+                    </div>
+                    <div class="ded-summary-row total">
+                        <span>Total Descuentos en este Pago:</span>
+                        <span id="res_ded_gran_total">-$0</span>
+                    </div>
+                </div>
+
+                <div
+                    style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding-top:10px; border-top:1px solid var(--bd); flex-wrap:wrap; gap:8px">
+                    <label class="chk-container" style="font-size:12px; margin:0">
+                        <input type="checkbox" id="res_chkDedFijas">
+                        <span>Recordar como deducciones fijas para próximas quincenas</span>
+                    </label>
+                    <button type="button" class="btn btn-primary" id="btnListoDedResumen"
+                        style="font-size:12px; padding:6px 14px">
+                        Listo ✓
+                    </button>
+                </div>
+            </div>
+
+            <!-- Banner de Prestaciones Sociales Proyectadas -->
+            <div class="banner-prest-resumen" id="bannerPrestResumen" title="Toca para ver la proyección completa de prestaciones sociales">
+                <div style="display:flex; align-items:center; gap:10px">
+                    <span style="font-size:24px">💰</span>
+                    <div>
+                        <div style="font-weight:700; font-size:13.5px; color:var(--tx)">Prestaciones Sociales Proyectadas</div>
+                        <div style="font-size:11.5px; color:var(--tx-muted)" id="bannerPrestTexto">Prima semestral ~$0 · Cesantías ~$0</div>
+                    </div>
+                </div>
+                <div style="font-size:12px; font-weight:700; color:var(--primary); white-space:nowrap; display:flex; align-items:center; gap:4px">
+                    Ver más ➔
+                </div>
+            </div>
+
+            <!-- Acciones de compartir / exportar desprendible -->
+            <div class="btn-row">
+                <button class="btn btn-secondary" id="btnCopiarResumen" style="flex:1">
+                    📋 Copiar Volante (WhatsApp)
+                </button>
+                <button class="btn btn-secondary" id="btnImprimir" style="flex:1">
+                    🖨️ Imprimir / PDF
+                </button>
+            </div>
+        </section>
+
+        <!-- ================= PESTAÑA 2: REGISTRAR JORNADA ================= -->
+        <section id="view-jornadas" class="view-section">
+            <div class="period-bar" style="margin-bottom:14px">
+                <div>
+                    <label for="mesTurnos">Mes de los Turnos</label>
+                    <input type="month" id="mesTurnos">
+                </div>
+                <div>
+                    <label>Ver Días del Calendario</label>
+                    <div class="q-toggle" role="group" aria-label="Filtro de quincena en turnos">
+                        <button type="button" id="filtroTurnosQ1" class="on">1.ª Q (1–15)</button>
+                        <button type="button" id="filtroTurnosQ2">2.ª Q (16–Fin)</button>
+                        <button type="button" id="filtroTurnosMes">Todo el mes</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Importar Malla Laboral (Pantallazo Talma) -->
+            <div class="card malla-cta-card">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap">
+                    <div style="flex:1; min-width:190px">
+                        <div style="font-weight:700; font-size:13.5px; color:var(--tx)">📸 Cargar Malla Laboral (Pantallazo)</div>
+                        <div style="font-size:11.5px; color:var(--tx-muted)">Adjunta la malla del mes para cargar turnos (+9h 09m) y días libres (<strong>L</strong>).</div>
+                    </div>
+                    <div style="display:flex; gap:6px">
+                        <button type="button" class="btn btn-primary" id="btnAdjuntarMallaRapido" style="width:auto; padding:7px 12px; font-size:12.5px">
+                            📎 Adjuntar
+                        </button>
+                        <button type="button" class="btn btn-secondary" id="btnAbrirMalla" style="padding:7px 10px; font-size:12.5px" title="Abrir lector de malla / pegar Ctrl+V">
+                            🖼️ Lector
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <span>Calendario de Turnos</span>
+                    <span id="gridResumen" class="badge badge-ok"></span>
+                </div>
+                <!-- Cabecera semanal de 7 columnas (Lunes a Domingo) -->
+                <div class="q-grid-header" aria-hidden="true">
+                    <span>Lun</span>
+                    <span>Mar</span>
+                    <span>Mié</span>
+                    <span>Jue</span>
+                    <span>Vie</span>
+                    <span>Sáb</span>
+                    <span class="dom">Dom</span>
+                </div>
+                <div class="q-grid" id="jGrid"></div>
+                <p class="q-leyenda">Toca un día para registrarlo o editarlo. Número rojo: domingo o festivo.</p>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <span id="tituloRegistro">Registrar Turno o Novedad</span>
+                    <span id="festivoBadge" class="badge badge-ok" style="display: inline-flex;">🎉 Día de la
+                        Raza</span>
+                </div>
+
+                <!-- Selector de tipo de registro -->
+                <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:6px; margin-bottom:14px">
+                    <button type="button" class="btn btn-secondary reg-tipo-btn active" data-tipo="turno"
+                        id="tipoBtnTurno" style="font-size:12px; padding:8px 2px">💼 Turno</button>
+                    <button type="button" class="btn btn-secondary reg-tipo-btn" data-tipo="descanso"
+                        id="tipoBtnDescanso" style="font-size:12px; padding:8px 2px">🏖️ Descanso</button>
+                    <button type="button" class="btn btn-secondary reg-tipo-btn" data-tipo="ausencia"
+                        id="tipoBtnAusencia" style="font-size:12px; padding:8px 2px">🚫 Ausencia</button>
+                    <button type="button" class="btn btn-secondary reg-tipo-btn" data-tipo="incapacidad"
+                        id="tipoBtnIncapacidad" style="font-size:12px; padding:8px 2px">🩺 Incapacidad</button>
+                </div>
+
+                <!-- Formulario 1: Turno Laboral Ordinario -->
+                <div id="panelFormTurno">
+                    <div class="form-grid-3">
+                        <div>
+                            <label for="jf">Fecha</label>
+                            <input type="date" id="jf">
+                        </div>
+                        <div>
+                            <label for="je">Entrada</label>
+                            <input type="time" id="je">
+                        </div>
+                        <div>
+                            <label for="js">Salida</label>
+                            <input type="time" id="js">
+                        </div>
+                    </div>
+
+                    <!-- Horarios frecuentes / recientes para turnos variables -->
+                    <div class="turnos-recientes-container" id="containerTurnosRecientes">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px">
+                            <span style="font-size:11.5px; font-weight:600; color:var(--tx-muted)">⚡ Horarios sugeridos / recientes (últimos 6):</span>
+                            <span style="font-size:10.5px; color:var(--primary); font-weight:600">1 toque para registrar y avanzar</span>
+                        </div>
+                        <div class="chips-turnos-recientes" id="chipsTurnosRecientes"></div>
+                    </div>
+
+                    <div class="btn-row">
+                        <button type="button" class="btn btn-secondary" id="bent" style="flex:1">⏱️ Entrada
+                            ahora</button>
+                        <button type="button" class="btn btn-secondary" id="bsal" style="flex:1">🏁 Salida
+                            ahora</button>
+                    </div>
+                </div>
+
+                <!-- Formulario 2: Novedades Laborales (Descanso, Ausencia, Incapacidad) -->
+                <div id="panelFormNovedad" style="display:none">
+                    <div class="form-grid">
+                        <div>
+                            <label for="jn_f1" id="lblFechaInicio">Fecha inicial</label>
+                            <input type="date" id="jn_f1">
+                        </div>
+                        <div>
+                            <label for="jn_f2">Hasta fecha (opcional, para varios días)</label>
+                            <input type="date" id="jn_f2">
+                        </div>
+                    </div>
+
+                    <!-- Configuración específica de Incapacidad Médica -->
+                    <div id="seccionIncapacidad"
+                        style="display:none; background:var(--card-muted); padding:10px; border-radius:8px; margin:8px 0; border:1px solid var(--bd)">
+                        <label for="incTipo"
+                            style="font-weight:600; font-size:12.5px; display:block; margin-bottom:4px">Liquidación de
+                            la Incapacidad:</label>
+                        <select id="incTipo" style="width:100%; margin-bottom:8px">
+                            <option value="66.67">Enfermedad General (EPS - 66.67% legal, piso de 1 SMMLV)</option>
+                            <option value="100">Incapacidad 100% (Accidente de trabajo / ARL o empresa)</option>
+                        </select>
+                        <label class="chk-container" style="margin:2px 0; font-size:12.5px">
+                            <input type="checkbox" id="incDescAux" checked>
+                            <span>Descontar auxilio de transporte diario por no desplazamiento (según ley)</span>
+                        </label>
+                    </div>
+
+                    <!-- Configuración específica de Ausencia no remunerada -->
+                    <div id="seccionAusencia"
+                        style="display:none; background:var(--card-muted); padding:10px; border-radius:8px; margin:8px 0; border:1px solid var(--bd)">
+                        <label class="chk-container" style="margin:2px 0 6px 0; font-size:12.5px">
+                            <input type="checkbox" id="ausDescSal" checked>
+                            <span>Descontar día(s) de salario básico (salario ÷ 30 por día ausente)</span>
+                        </label>
+                        <label class="chk-container" style="margin:2px 0; font-size:12.5px">
+                            <input type="checkbox" id="ausDescAux" checked>
+                            <span>Descontar auxilio de transporte proporcional por no desplazamiento</span>
+                        </label>
+                    </div>
+
+                    <!-- Motivo o detalle de la novedad -->
+                    <div style="margin:8px 0">
+                        <label for="jn_nota" id="lblNotaNovedad">Motivo o detalle opcional:</label>
+                        <input type="text" id="jn_nota" placeholder="Ej. Permiso, Certificado EPS, Descanso semanal...">
+                    </div>
+                </div>
+
+                <p style="font-size:12px; color:var(--tx-muted); margin:6px 0" id="ayudaFestivoTexto">
+                    Domingos y festivos oficiales de Colombia se detectan automáticamente.
+                </p>
+
+                <!-- Previsualización en vivo del turno o novedad -->
+                <div id="livePreview"
+                    style="background:var(--card-muted); border-radius:8px; padding:10px; margin:10px 0; font-size:12.5px; color:var(--tx-muted); display:none">
+                    <div style="font-weight:600; color:var(--tx)" id="previewTitle">Resumen</div>
+                    <div id="previewDetails">...</div>
+                </div>
+
+                <button type="button" class="btn btn-primary" id="jadd" title="Guardar cambios (o presiona la tecla Intro ↵)">
+                    💾 Guardar Turno
+                </button>
+                <div id="jmsg" style="font-size:12px; color:var(--tx-muted); margin-top:8px; text-align:center"></div>
+            </div>
+
+            <details class="card" id="detalleJornadas">
+                <summary class="card-title">
+                    <span>Detalle día por día</span>
+                    <span id="jornadasCount" class="badge badge-ok"></span>
+                </summary>
+                <div id="jlist"></div>
+            </details>
+        </section>
+
+        <!-- ================= PESTAÑA 3: HORAS & HISTORIAL ================= -->
+        <section id="view-horas" class="view-section">
+            <!-- Barra de Selección de Período independiente para Detalles -->
+            <div class="period-bar" style="margin-bottom:14px">
+                <div>
+                    <label for="mesDetalles">Mes de Detalles</label>
+                    <input type="month" id="mesDetalles">
+                </div>
+                <div>
+                    <label id="lblPeriodoDet">Período de Detalles</label>
+                    <div class="q-toggle" id="qToggleDetalles" role="group" aria-label="Quincena de detalles">
+                        <button type="button" id="q1Detalles" class="on">1.ª Q (1–15)</button>
+                        <button type="button" id="q2Detalles">2.ª Q (16–30)</button>
+                    </div>
+                    <div class="mensual-pill" id="pillMensualDetalles">📅 Mes Completo (1–30/31)</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <span>Recargos acumulados de la quincena</span>
+                    <span class="badge badge-ok">Automático</span>
+                </div>
+                <p style="font-size:12.5px; color:var(--tx-muted); margin-bottom:12px">
+                    Calculados a partir de los turnos registrados en <strong id="recPeriodo">1–15 de octubre</strong>.
+                    Se cobran el <strong id="recCobro">30 de octubre</strong>.
+                </p>
+                <div class="form-grid" id="recAuto"></div>
+                <div
+                    style="display:flex; justify-content:space-between; font-size:14px; font-weight:700; padding-top:10px; border-top:1px solid var(--bd)">
+                    <span>Total recargos</span>
+                    <span id="recTotal">$0</span>
+                </div>
+                <div class="btn-row" style="margin-top:12px; margin-bottom:0">
+                    <button type="button" class="btn btn-secondary" id="btnImprimirDetalles" style="width:100%">
+                        🖨️ Imprimir Desprendible de este corte (PDF)
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <span>Horas Extra Manuales (opcional)</span>
+                </div>
+                <p style="font-size:12.5px; color:var(--tx-muted); margin-bottom:12px">
+                    Úsalas solo si tu empresa te reportó horas extra adicionales por fuera de los turnos registrados.
+                </p>
+                <p style="font-size:12.5px; color:var(--tx-muted); margin-bottom:12px">
+                    Estas horas son de la quincena <strong id="horasPeriodo"></strong> y se cobran el <strong
+                        id="horasCobro"></strong>.
+                    Escríbelas y toca <strong>Guardar</strong> (o presiona Enter).
+                </p>
+                <div class="form-grid" id="horas"></div>
+                <div class="btn-row" style="margin-top:12px">
+                    <button type="button" class="btn btn-primary" id="btnGuardarHoras" style="flex:1">💾 Guardar horas
+                        extra</button>
+                </div>
+                <div id="estadoHoras" class="estado-horas" role="status" aria-live="polite"></div>
+            </div>
+
+            <!-- ================= TARJETA DE PRESTACIONES SOCIALES PROYECTADAS ================= -->
+            <div class="card" id="cardPrestaciones">
+                <div class="card-title">
+                    <span>💰 Prestaciones Sociales Proyectadas</span>
+                    <span class="badge badge-ok" id="prestBadgeModo">Proyección Anual</span>
+                </div>
+                <p style="font-size:12.5px; color:var(--tx-muted); margin-bottom:12px">
+                    Cálculo estimado según la legislación laboral colombiana (CST) con base en tu salario, auxilio de transporte y el promedio de horas extras y recargos devengados.
+                </p>
+
+                <!-- Conmutador de modo: Proyección al Cierre vs Acumulado a la Fecha -->
+                <div class="prest-header-toggle" role="group" aria-label="Modo de cálculo de prestaciones">
+                    <button type="button" class="prest-toggle-btn active" id="btnPrestModoProy">
+                        📊 Proyección al Cierre (Estimado)
+                    </button>
+                    <button type="button" class="prest-toggle-btn" id="btnPrestModoAcum">
+                        ⏱️ Acumulado a la Fecha (Real)
+                    </button>
+                </div>
+
+                <!-- Banner de Antigüedad y Fecha de Ingreso Real -->
+                <div id="prestInfoAntiguedad" style="margin-top:12px; margin-bottom:4px"></div>
+
+                <!-- Grilla de 4 conceptos de prestaciones -->
+                <div class="prest-grid" style="margin-top:14px">
+                    <!-- 1. Prima de Servicios -->
+                    <div class="prest-card-item">
+                        <div class="prest-item-title">
+                            <span>🎁 Prima de Servicios</span>
+                            <span class="prest-item-badge badge-warn" id="prestSemestreBadge">Semestre 2</span>
+                        </div>
+                        <div class="prest-item-val" id="prestPrimaVal">$0</div>
+                        <div class="prest-item-sub" id="prestPrimaSub">
+                            Equivale a 15 días por semestre.<br>
+                            <span style="color:var(--primary)" id="prestPrimaFecha">Primeros 20 días de dic.</span>
+                        </div>
+                    </div>
+
+                    <!-- 2. Cesantías -->
+                    <div class="prest-card-item">
+                        <div class="prest-item-title">
+                            <span>🏛️ Cesantías</span>
+                            <span class="prest-item-badge badge-ok">Fondo</span>
+                        </div>
+                        <div class="prest-item-val" id="prestCesantiasVal">$0</div>
+                        <div class="prest-item-sub" id="prestCesantiasSub">
+                            1 mes de salario por año.<br>
+                            <span style="color:var(--primary)" id="prestCesantiasFecha">Consignación: máx. 14 de feb.</span>
+                        </div>
+                    </div>
+
+                    <!-- 3. Intereses sobre Cesantías -->
+                    <div class="prest-card-item">
+                        <div class="prest-item-title">
+                            <span>📈 Intereses sobre Cesantías</span>
+                            <span class="prest-item-badge badge-ok">Nómina</span>
+                        </div>
+                        <div class="prest-item-val" id="prestInteresesVal">$0</div>
+                        <div class="prest-item-sub" id="prestInteresesSub">
+                            12% anual sobre cesantías.<br>
+                            <span style="color:var(--primary)" id="prestInteresesFecha">Pago directo: máx. 31 de ene.</span>
+                        </div>
+                    </div>
+
+                    <!-- 4. Vacaciones -->
+                    <div class="prest-card-item">
+                        <div class="prest-item-title">
+                            <span>🌴 Vacaciones Remuneradas</span>
+                            <span class="prest-item-badge badge-ok" id="prestVacDiasBadge">15 días</span>
+                        </div>
+                        <div class="prest-item-val" id="prestVacVal">$0</div>
+                        <div class="prest-item-sub" id="prestVacSub">
+                            15 días hábiles por año.<br>
+                            <span style="color:var(--primary)">Descanso remunerado o compensado.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Banner Gran Total -->
+                <div class="prest-total-banner" style="margin-top:14px">
+                    <div>
+                        <div class="prest-total-label" id="prestTotalLabel">Total Prestaciones Proyectadas</div>
+                        <div style="font-size:11.5px; color:var(--tx-muted)" id="prestTotalSub">Beneficios adicionales al salario ordinario</div>
+                    </div>
+                    <div class="prest-total-val" id="prestTotalVal">$0</div>
+                </div>
+
+                <!-- Detalle de Bases de Cálculo Desplegable -->
+                <details style="margin-top:12px; font-size:12px">
+                    <summary style="cursor:pointer; font-weight:600; color:var(--primary); padding:4px 0">
+                        ℹ️ Ver bases de liquidación y fórmulas legales
+                    </summary>
+                    <div class="prest-formula-box" id="prestFormulaBox" style="margin-top:8px">
+                        Cargando fórmulas…
+                    </div>
+                </details>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <span>Historial de Períodos Guardados</span>
+                </div>
+                <div id="hist"></div>
+            </div>
+        </section>
+
+        <!-- ================= PESTAÑA 4: AJUSTES & RESPALDO ================= -->
+        <section id="view-ajustes" class="view-section active">
+            <div class="card">
+                <div class="card-title">Parámetros Salariales y Laborales</div>
+                <div class="form-grid">
+                    <div>
+                        <label for="salario">Salario Mensual ($)</label>
+                        <input type="text" id="salario" inputmode="numeric">
+                    </div>
+                    <div>
+                        <label for="fechaIngreso">Fecha de Ingreso a la Empresa</label>
+                        <input type="date" id="fechaIngreso">
+                        <div style="font-size:11px; color:var(--tx-muted); margin-top:2px">
+                            Fecha real de contratación para liquidar tus prestaciones según tus días reales trabajados.
+                        </div>
+                    </div>
+                    <div>
+                        <label for="bono">Bonificación ocasional de este pago ($)</label>
+                        <input type="text" id="bono" inputmode="numeric">
+                    </div>
+                    <div>
+                        <label for="divisorHoras">Jornada laboral semanal</label>
+                        <select id="divisorHoras">
+                            <option value="210">42 horas semanales (Divisor 210) · Ley 2101 (2026)</option>
+                            <option value="220">44 horas semanales (Divisor 220) · 2025</option>
+                            <option value="230">46 horas semanales (Divisor 230) · 2024</option>
+                            <option value="240">48 horas semanales (Divisor 240) · Anterior</option>
+                        </select>
+                    </div>
+                    <div style="grid-column: span 2">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px">
+                            <label for="otras" style="margin-bottom:0">Otras deducciones de este pago ($)</label>
+                            <button type="button" class="btn btn-secondary" id="btnToggleDeducciones"
+                                style="font-size:12px; padding:3px 10px; border-radius:6px">
+                                <span id="lblBtnToggleDed">📋 Detallar deducciones ▾</span>
+                            </button>
+                        </div>
+                        <div style="display:flex; gap:8px; align-items:center">
+                            <input type="text" id="otras" inputmode="numeric" value="0" style="flex:1" placeholder="0">
+                            <span id="badgeTotalDed" class="badge badge-bad"
+                                style="white-space:nowrap; display:none">Total: $0</span>
+                        </div>
+
+                        <!-- Panel desplegable de detalle de deducciones -->
+                        <div id="panelDeducciones"
+                            style="display:none; background:var(--card-muted); border:1px solid var(--bd); border-radius:8px; padding:12px; margin-top:10px">
+                            <div style="font-size:12px; color:var(--tx-muted); margin-bottom:10px">
+                                Ingresa las deducciones que aplican a este pago (se sumarán automáticamente):
+                            </div>
+                            <div class="form-grid" style="gap:8px">
+                                <div>
+                                    <label for="ded_fondo" style="font-size:11.5px">🏦 Fondo de Empleados / Cooperativa
+                                        ($)</label>
+                                    <input type="text" id="ded_fondo" class="ded-input" inputmode="numeric"
+                                        placeholder="0">
+                                </div>
+                                <div>
+                                    <label for="ded_sindicato" style="font-size:11.5px">✊ Cuota Sindical ($)</label>
+                                    <input type="text" id="ded_sindicato" class="ded-input" inputmode="numeric"
+                                        placeholder="0">
+                                </div>
+                                <div>
+                                    <label for="ded_prestamo" style="font-size:11.5px">💳 Préstamo o Libranza
+                                        ($)</label>
+                                    <input type="text" id="ded_prestamo" class="ded-input" inputmode="numeric"
+                                        placeholder="0">
+                                </div>
+                                <div>
+                                    <label for="ded_seguro" style="font-size:11.5px">🛡️ Seguro de Vida / Exequial
+                                        ($)</label>
+                                    <input type="text" id="ded_seguro" class="ded-input" inputmode="numeric"
+                                        placeholder="0">
+                                </div>
+                                <div>
+                                    <label for="ded_retefuente" style="font-size:11.5px">🏛️ Retención en la Fuente
+                                        ($)</label>
+                                    <input type="text" id="ded_retefuente" class="ded-input" inputmode="numeric"
+                                        placeholder="0">
+                                </div>
+                                <div>
+                                    <label for="ded_varias" style="font-size:11.5px">📦 Otras deducciones varias
+                                        ($)</label>
+                                    <input type="text" id="ded_varias" class="ded-input" inputmode="numeric"
+                                        placeholder="0">
+                                </div>
+                                <div style="grid-column: span 2">
+                                    <label for="ded_nota" style="font-size:11.5px">Motivo / Nombre de la otra deducción
+                                        (opcional):</label>
+                                    <input type="text" id="ded_nota" class="ded-input"
+                                        placeholder="Ej. Casino, Embargo judicial, Ahorro navideño...">
+                                </div>
+                            </div>
+                            <div
+                                style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; padding-top:8px; border-top:1px solid var(--bd)">
+                                <label class="chk-container" style="font-size:11.5px; margin:0">
+                                    <input type="checkbox" id="chkDedFijas">
+                                    <span>Recordar como deducciones fijas para las próximas quincenas</span>
+                                </label>
+                                <button type="button" class="btn btn-secondary" id="btnCerrarDeducciones"
+                                    style="font-size:11px; padding:3px 8px">Listo ✓</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <p style="font-size:12px; color:var(--tx-muted); margin-top:8px">
+                    La bonificación y las otras deducciones aplican solo al pago seleccionado. El auxilio de transporte
+                    se aplica automáticamente cuando el salario es de hasta 2 SMMLV.
+                </p>
+            </div>
+
+            <!-- Fechas de Corte de la Empresa -->
+            <div class="card" id="cardFechasCorte">
+                <div class="card-title">
+                    <span>Modalidad de Pago y Fechas de Corte</span>
+                    <span id="badgeDominicalAuto" class="badge badge-ok">Recargo Dom. Auto</span>
+                </div>
+                <div class="form-grid">
+                    <div style="grid-column: span 2">
+                        <label for="frecuenciaPago">Frecuencia de pago de la empresa</label>
+                        <select id="frecuenciaPago">
+                            <option value="quincenal">Quincenal (2 pagos al mes · 1–15 y 16–30 · Talma / estándar)</option>
+                            <option value="mensual">Mensual (1 solo pago al mes · 30 días · Otra empresa)</option>
+                        </select>
+                    </div>
+                    <div style="grid-column: span 2">
+                        <label for="modoCorteHoras">¿Cómo maneja tu empresa el corte de horas extras y recargos?</label>
+                        <select id="modoCorteHoras">
+                            <option value="vencida">Período vencido (Talma: 1–15 se paga el 30, 16–30 se paga el 15)</option>
+                            <option value="actual">Período corriente (1–15 en 1.ª Q y 16–30 en 2.ª Q / mes actual)</option>
+                            <option value="personalizada">Corte desfasado personalizado (ej. del 24 al 9 y del 10 al 23)</option>
+                        </select>
+                    </div>
+                    <div style="grid-column: span 2; background:var(--card-muted); border:1px solid var(--bd); border-radius:8px; padding:10px 12px">
+                        <label class="chk-container" style="margin:0 0 8px; font-size:12.5px">
+                            <input type="checkbox" id="chkFestivoSinComp" checked>
+                            <span><strong>Liquidar festivos oficiales como Sin Compensar (1.90 / 2.25 · Regla Talma)</strong></span>
+                        </label>
+                        <div style="font-size:11.5px; color:var(--tx-muted); margin-bottom:8px">
+                            Los domingos se liquidan como compensados (0.90 / 1.25) y los festivos oficiales como sin compensar (1.90 / 2.25). También puedes cambiar cualquier día puntual desde el zoom del turno.
+                        </div>
+                        <button type="button" class="btn btn-secondary" id="btnPresetTalmaCorte" style="font-size:11.5px; padding:5px 10px">
+                            🏢 Aplicar configuración estándar Talma (Quincenal · 1–15 / 16–30 · Festivos 1.90/2.25)
+                        </button>
+                    </div>
+
+                    <!-- Panel de corte personalizado -->
+                    <div id="panelCortePersonalizado"
+                        style="grid-column: span 2; display:none; background:var(--card-muted); border:1px solid var(--bd); border-radius:8px; padding:12px">
+                        <div style="font-size:12.5px; font-weight:600; margin-bottom:8px">Define las fechas de corte
+                            según los parámetros de tu empresa:</div>
+
+                        <div style="font-size:12px; color:var(--tx-muted); margin-bottom:4px"><strong>Corte para el pago
+                                de la 1.ª Quincena:</strong></div>
+                        <div class="form-grid" style="gap:8px; margin-bottom:12px">
+                            <div>
+                                <label for="corte1Ini" style="font-size:11.5px">Día inicio (mes anterior)</label>
+                                <input type="number" id="corte1Ini" min="1" max="31" value="24">
+                            </div>
+                            <div>
+                                <label for="corte1Fin" style="font-size:11.5px">Día fin (mes de pago)</label>
+                                <input type="number" id="corte1Fin" min="1" max="31" value="9">
+                            </div>
+                        </div>
+
+                        <div style="font-size:12px; color:var(--tx-muted); margin-bottom:4px"><strong>Corte para el pago
+                                de la 2.ª Quincena:</strong></div>
+                        <div class="form-grid" style="gap:8px">
+                            <div>
+                                <label for="corte2Ini" style="font-size:11.5px">Día inicio (mes de pago)</label>
+                                <input type="number" id="corte2Ini" min="1" max="31" value="10">
+                            </div>
+                            <div>
+                                <label for="corte2Fin" style="font-size:11.5px">Día fin (mes de pago)</label>
+                                <input type="number" id="corte2Fin" min="1" max="31" value="23">
+                            </div>
+                        </div>
+                        <div style="font-size:11.5px; color:var(--tx-muted); margin-top:8px">
+                            💡 Ejemplo: Los turnos trabajados del 24 de septiembre al 9 de octubre se liquidan en la 1.ª
+                            quincena de octubre. Los del 10 al 23 de octubre se liquidan en la 2.ª quincena de octubre.
+                        </div>
+                    </div>
+                </div>
+                <p style="font-size:12px; color:var(--tx-muted); margin-top:8px" id="infoDominicalAuto">
+                    ℹ️ <strong>Recargo dominical y festivo:</strong> Se autodetecta según el año y mes seleccionado (75%
+                    hasta jun-2025, 80% desde jul-2025, 90% desde jul-2026, 100% desde jul-2027) según la reforma
+                    laboral de Colombia (Ley 2466 de 2025).
+                </p>
+            </div>
+
+            <div class="card" id="cardConfigJornada">
+                <div class="card-title">
+                    <span>Configuración de Jornada y Turnos</span>
+                    <span class="badge badge-ok" id="badgeJornadaSemanal">42 h / semana</span>
+                </div>
+                
+                <p style="font-size:12.5px; color:var(--tx-muted); margin-bottom:12px">
+                    Configura la duración de tu turno ordinario, el tiempo de break/descanso y los días de turno según las políticas de tu empresa o contrato. El sistema recalcula automáticamente tus horas netas y horas de salida.
+                </p>
+
+                <div class="form-grid">
+                    <div>
+                        <label>Duración del turno ordinario</label>
+                        <div style="display:flex; gap:6px; align-items:center">
+                            <div style="flex:1">
+                                <input type="number" id="turnoHoras" min="1" max="24" placeholder="Horas" style="width:100%">
+                                <span style="font-size:10.5px; color:var(--tx-muted)">Horas</span>
+                            </div>
+                            <span style="font-weight:700; color:var(--tx-muted)">:</span>
+                            <div style="flex:1">
+                                <input type="number" id="turnoMins" min="0" max="59" placeholder="Min" style="width:100%">
+                                <span style="font-size:10.5px; color:var(--tx-muted)">Minutos</span>
+                            </div>
+                        </div>
+                        <input type="hidden" id="turno">
+                    </div>
+
+                    <div>
+                        <label for="desc">Break / Descanso descontado (min)</label>
+                        <input type="number" id="desc" min="0" max="240" placeholder="Ej. 60, 45, 30 o 0" inputmode="numeric">
+                        <span style="font-size:10.5px; color:var(--tx-muted)">Se descuenta del turno total de permanencia</span>
+                    </div>
+
+                    <div>
+                        <label for="diasSemana">Días de trabajo por semana</label>
+                        <select id="diasSemana" style="width:100%">
+                            <option value="5">5 días semanales (ej. turnos de 8,4h netas = 42h)</option>
+                            <option value="6">6 días semanales (ej. turnos de 7,0h netas = 42h)</option>
+                        </select>
+                        <span style="font-size:10.5px; color:var(--tx-muted)">Distribución de la jornada legal semanal</span>
+                    </div>
+
+                    <div>
+                        <label for="noc">Inicio de la jornada nocturna (hora)</label>
+                        <div style="display:flex; gap:6px">
+                            <input type="text" id="noc" inputmode="numeric" style="flex:1">
+                            <button type="button" class="btn btn-secondary" id="btnNoc19" style="font-size:11.5px; padding:3px 7px" title="Reforma laboral (Ley 2466 de 2025)">19:00</button>
+                            <button type="button" class="btn btn-secondary" id="btnNoc20" style="font-size:11.5px; padding:3px 7px" title="Horario estándar">20:00</button>
+                        </div>
+                        <span style="font-size:10.5px; color:var(--tx-muted)">Inicio legal del recargo nocturno</span>
+                    </div>
+                </div>
+
+                <!-- Resumen en vivo de la jornada laboral -->
+                <div style="margin-top:12px; background:var(--card-muted); border:1px solid var(--bd); border-radius:var(--radius-sm); padding:10px 14px; font-size:12.5px" id="boxResumenJornada">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px">
+                        <span style="font-weight:700; color:var(--tx)">⏱️ Esquemas Frecuentes (1 toque):</span>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap">
+                            <button type="button" class="btn btn-secondary" id="btnEsquema5d" style="font-size:11px; padding:3px 8px" title="Fijar 9h 09m con 45m de break para 5 días (42h)">
+                                ⚡ 5 días (9h 09m / 45m break)
+                            </button>
+                            <button type="button" class="btn btn-secondary" id="btnEsquema6d" style="font-size:11px; padding:3px 8px" title="Fijar 8h 00m con 60m de break para 6 días (42h)">
+                                ⚡ 6 días (8h 00m / 60m break)
+                            </button>
+                            <button type="button" class="btn btn-secondary" id="btnEsquema8h" style="font-size:11px; padding:3px 8px" title="Fijar 8h 00m sin break para 5 días">
+                                ⚡ 8h (sin break)
+                            </button>
+                        </div>
+                    </div>
+                    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap:8px; margin-top:8px">
+                        <div style="background:var(--card); border:1px solid var(--bd); border-radius:6px; padding:6px 10px">
+                            <div style="font-size:11px; color:var(--tx-muted)">Turno Total (Presencia)</div>
+                            <div style="font-size:14px; font-weight:800; color:var(--tx)" id="txtResumenTurnoTotal">9 h 09 min</div>
+                        </div>
+                        <div style="background:var(--card); border:1px solid var(--bd); border-radius:6px; padding:6px 10px">
+                            <div style="font-size:11px; color:var(--tx-muted)">Break / Descanso</div>
+                            <div style="font-size:14px; font-weight:800; color:var(--err)" id="txtResumenBreak">-45 min</div>
+                        </div>
+                        <div style="background:var(--card); border:1px solid var(--bd); border-radius:6px; padding:6px 10px">
+                            <div style="font-size:11px; color:var(--tx-muted)">Jornada Neta Diaria</div>
+                            <div style="font-size:14px; font-weight:800; color:#00a3e0" id="txtResumenJornadaNeta">8 h 24 min (8.4 h)</div>
+                        </div>
+                        <div style="background:var(--card); border:1px solid var(--bd); border-radius:6px; padding:6px 10px">
+                            <div style="font-size:11px; color:var(--tx-muted)" id="txtResumenSemanaLabel">Semana (5 turnos)</div>
+                            <div style="font-size:14px; font-weight:800; color:var(--ok)" id="txtResumenSemana">42.0 h / semana</div>
+                        </div>
+                    </div>
+                    <div style="font-size:11px; color:var(--tx-muted); margin-top:8px" id="txtResumenEjemplo">
+                        💡 <strong>Simulación:</strong> Marcando entrada a las <code>05:00</code>, tu salida será a las <code>14:09</code>. Descontando 45 min de break, laboras <strong>8 horas y 24 minutos</strong> exactas para completar las <strong>42 horas semanales</strong>.
+                    </div>
+                </div>
+            </div>
+
+            <div style="font-size:12px; font-weight:700; color:var(--tx-muted); text-transform:uppercase; letter-spacing:0.5px; margin:20px 4px 10px">
+                ⚙️ Opciones Avanzadas y Respaldo
+            </div>
+
+            <!-- Sincronización entre Dispositivos -->
+            <details class="card" id="cardSincronizacion">
+                <summary class="card-title">
+                    <span>🔄 Sincronización entre Dispositivos</span>
+                    <span class="badge badge-ok">Móvil &amp; PC</span>
+                </summary>
+                <div style="margin-top:12px">
+                    <p style="font-size:12.5px; color:var(--tx-muted); margin-bottom:14px">
+                        Mantén tus turnos y parámetros salariales idénticos en tu celular y en tu computadora usando
+                        cualquiera de estas opciones:
+                    </p>
+
+                    <!-- Pestañas de métodos de sincronización -->
+                    <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px; margin-bottom:14px">
+                        <button type="button" class="btn btn-secondary sync-tab-btn active" data-tab="sync-codigo"
+                            style="font-size:12px; padding:8px 4px">📋 Por Código</button>
+                        <button type="button" class="btn btn-secondary sync-tab-btn" data-tab="sync-qr"
+                            style="font-size:12px; padding:8px 4px">📱 Código QR</button>
+                        <button type="button" class="btn btn-secondary sync-tab-btn" data-tab="sync-nube"
+                            style="font-size:12px; padding:8px 4px">☁️ Nube Privada</button>
+                    </div>
+
+                    <!-- Método 1: Código de Texto (Portapapeles / WhatsApp) -->
+                    <div id="sync-codigo" class="sync-panel">
+                        <p style="font-size:12px; color:var(--tx-muted); margin-bottom:10px">
+                            Copia este código o envíatelo directamente por WhatsApp. En tu otro dispositivo, pégalo en la
+                            casilla de abajo para sincronizar al instante.
+                        </p>
+                        <div class="btn-row" style="gap:8px; margin-bottom:10px">
+                            <button type="button" class="btn btn-primary" id="btnCopiarCodigoSync" style="flex:1">
+                                📋 Copiar Código
+                            </button>
+                            <button type="button" class="btn btn-secondary" id="btnCompartirSync"
+                                style="flex:1; background:#075e54; color:#ffffff; border-color:#075e54">
+                                📲 Enviar por WhatsApp
+                            </button>
+                        </div>
+                        <div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px">
+                                <label for="inputCodigoSync" style="margin-bottom:0">O pega aquí el código recibido:</label>
+                                <button type="button" id="btnPegarClipSync" class="btn btn-secondary"
+                                    style="font-size:11px; padding:2px 8px; border-radius:6px">
+                                    📋 Pegar del portapapeles
+                                </button>
+                            </div>
+                            <textarea id="inputCodigoSync" rows="3"
+                                style="width:100%; font-family:monospace; font-size:11px; padding:8px; border-radius:8px; background:var(--card-muted); border:1px solid var(--bd); color:var(--tx); resize:vertical"
+                                placeholder="Pega aquí el código de sincronización recibido..."></textarea>
+                            <button type="button" class="btn btn-primary" id="btnPegarCodigoSync"
+                                style="width:100%; margin-top:8px">
+                                📥 Sincronizar desde este código
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Método 2: Código QR (PC <-> Celular) -->
+                    <div id="sync-qr" class="sync-panel" style="display:none">
+                        <p style="font-size:12px; color:var(--tx-muted); margin-bottom:10px">
+                            Muestra un código QR en la pantalla de tu computadora y escanéalo con la cámara de tu celular
+                            para transferir tus datos sin cables.
+                        </p>
+                        <div class="btn-row">
+                            <button type="button" class="btn btn-primary" id="btnGenerarQR" style="flex:1">
+                                📲 Mostrar Código QR
+                            </button>
+                        </div>
+                        <p style="font-size:11.5px; color:var(--tx-muted); margin-top:8px">
+                            💡 <em>Tip:</em> Tu celular abrirá la aplicación directamente y te preguntará si deseas aplicar
+                            los datos transferidos.
+                        </p>
+                    </div>
+
+                    <!-- Método 3: Nube Privada (GitHub Gist) -->
+                    <div id="sync-nube" class="sync-panel" style="display:none">
+                        <p style="font-size:12px; color:var(--tx-muted); margin-bottom:10px">
+                            Conecta tu cuenta de GitHub para guardar una copia en un <strong>Gist Privado</strong> personal.
+                            100% privado y seguro (nadie más tiene acceso).
+                        </p>
+                        <div class="form-grid">
+                            <div style="grid-column: span 2">
+                                <label for="gistToken">Personal Access Token de GitHub (permiso "gist")</label>
+                                <input type="password" id="gistToken" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx">
+                            </div>
+                            <div style="grid-column: span 2">
+                                <label for="gistId">ID del Gist (opcional, se crea solo si está vacío)</label>
+                                <input type="text" id="gistId" placeholder="Ej. a1b2c3d4e5f6...">
+                            </div>
+                        </div>
+                        <div class="btn-row">
+                            <button type="button" class="btn btn-secondary" id="btnSubirNube" style="flex:1">
+                                ☁️ Subir a la Nube
+                            </button>
+                            <button type="button" class="btn btn-secondary" id="btnDescargarNube" style="flex:1">
+                                📥 Descargar de la Nube
+                            </button>
+                        </div>
+                        <label class="chk-container" style="margin-top:8px">
+                            <input type="checkbox" id="chkAutoSyncGist">
+                            <span>Sincronizar automáticamente en la nube al guardar turnos</span>
+                        </label>
+                        <!-- Guía de Seguridad y Configuración del Token -->
+                        <div style="margin-top:10px; background:var(--card-muted); border:1px solid var(--bd); border-radius:var(--radius-sm); padding:10px 12px; font-size:12px">
+                            <div style="font-weight:700; color:var(--tx); margin-bottom:4px; display:flex; align-items:center; gap:6px">
+                                <span>🔒 ¿Cómo crear un token 100% seguro?</span>
+                                <span class="badge badge-ok" style="font-size:10px">Recomendado</span>
+                            </div>
+                            <p style="color:var(--tx-muted); margin:0 0 8px; line-height:1.4">
+                                Para tu total tranquilidad, crea un token con permiso <strong>exclusivo a Gists</strong>. De esta manera, el token no tendrá acceso a ningún repositorio, código ni proyectos privados de tu cuenta de GitHub:
+                            </p>
+                            <ol style="margin:0 0 8px 18px; padding:0; color:var(--tx); line-height:1.45">
+                                <li>Ve a <strong>github.com → Settings → Developer Settings → Personal Access Tokens → Fine-grained tokens</strong>.</li>
+                                <li>En <strong>Repository access</strong> elige: <em>Public Repositories</em> o <em>None</em>.</li>
+                                <li>En <strong>Account permissions</strong> busca <strong>Gists</strong> y asígnale: <em>Read and Write</em>.</li>
+                                <li>Genera el token (inicia por <code>github_pat_...</code> o <code>ghp_...</code>) y pégalo arriba.</li>
+                            </ol>
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; font-size:11px; color:var(--tx-muted); border-top:1px dashed var(--bd); padding-top:6px">
+                                <span>🛡️ Tu token se almacena únicamente en tu propio dispositivo (localStorage).</span>
+                                <a href="https://github.com/settings/tokens?type=beta" target="_blank" rel="noopener noreferrer" style="color:var(--primary); font-weight:600; text-decoration:none">
+                                    Abrir GitHub Tokens ↗
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <!-- Instalación y Acceso Directo -->
+            <details class="card" id="cardInstalacionApp">
+                <summary class="card-title">
+                    <span>📲 Instalación y Acceso Directo</span>
+                    <span class="badge badge-ok">App Nativa / Offline</span>
+                </summary>
+                <div style="margin-top:12px">
+                    <p style="font-size:12.5px; color:var(--tx-muted); margin-bottom:12px">
+                        Instala esta aplicación en tu celular o computadora para abrirla como una app nativa, con acceso
+                        directo rápido y funcionamiento 100% offline.
+                    </p>
+
+                    <div class="btn-row">
+                        <button type="button" class="btn btn-primary" id="btnAbrirInstalarAjustes" style="flex:1">
+                            📲 Abrir Asistente de Instalación
+                        </button>
+                        <button type="button" class="btn btn-secondary" id="btnDescargarAccesoDirectoAjustes"
+                            style="flex:1">
+                            🖥️ Descargar Acceso Directo (.url)
+                        </button>
+                    </div>
+                </div>
+            </details>
+
+            <!-- Respaldo y Datos -->
+            <details class="card" id="cardCopiaSeguridad">
+                <summary class="card-title">
+                    <span>💾 Copia de Seguridad y Datos</span>
+                    <span class="badge badge-secondary">Exportar / Importar</span>
+                </summary>
+                <div style="margin-top:12px">
+                    <p style="font-size:12.5px; color:var(--tx-muted); margin-bottom:12px">
+                        Tus datos se guardan únicamente en la memoria de este navegador. Exporta una copia periódicamente
+                        para no perderlos si borras el historial o cambias de celular.
+                    </p>
+
+                    <div class="btn-row">
+                        <button type="button" class="btn btn-secondary" id="btnExportarJson" style="flex:1">
+                            📥 Exportar Copia (JSON)
+                        </button>
+                        <button type="button" class="btn btn-secondary" id="btnImportarTrigger" style="flex:1">
+                            📤 Restaurar Copia (JSON)
+                        </button>
+                        <input type="file" id="importFileInput" accept=".json" style="display:none">
+                    </div>
+
+                    <div class="btn-row">
+                        <button type="button" class="btn btn-secondary" id="btnExportarCsv" style="width:100%">
+                            📊 Exportar Historial a Excel / CSV
+                        </button>
+                    </div>
+
+                    <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--bd)">
+                        <button type="button" class="btn btn-danger" id="btnBorrarTodo" style="width:100%; font-size:12px">
+                            ⚠️ Borrar todos los datos y reiniciar
+                        </button>
+                    </div>
+                </div>
+            </details>
+
+            <!-- Estado de la Licencia de Uso -->
+            <div class="card" id="cardEstadoLicencia">
+                <div class="card-title">
+                    <span>🛡️ Licencia de Uso del Dispositivo</span>
+                    <span class="badge badge-ok" id="badgeEstadoLicencia">Activada ✓</span>
+                </div>
+                <div style="font-size:12.5px; color:var(--tx-muted); margin-bottom:10px">
+                    Copia autorizada y vinculada a este equipo. Desarrollado exclusivamente por <strong>William Gómez</strong>.
+                </div>
+                <div style="background:var(--card-muted); border:1px solid var(--bd); border-radius:8px; padding:10px 12px; font-size:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px">
+                    <div>
+                        <div>Identificador de este dispositivo: <strong id="lblDeviceIdAjustes" style="font-family:monospace; color:var(--primary); font-size:13px"></strong></div>
+                        <div style="font-size:11px; color:var(--tx-muted); margin-top:2px">Protegido con huella de hardware y clave criptográfica.</div>
+                    </div>
+                    <button type="button" class="btn btn-secondary" id="btnCopiarDeviceIdAjustes" style="font-size:11px; padding:3px 10px">
+                        📋 Copiar ID
+                    </button>
+                </div>
+            </div>
+
+            <!-- Panel de Generación de Licencias (Solo Autor: William Gómez) -->
+            <details class="card" id="cardAdminLicencias" style="border: 1px dashed var(--bd)">
+                <summary style="font-weight:600; cursor:pointer; color:var(--primary); font-size:13px">
+                    🔐 Generador de Licencias (Solo Autor: William Gómez)
+                </summary>
+                <div style="margin-top:12px; font-size:12.5px">
+                    <div id="panelPinAdmin">
+                        <label for="pinAdminLic" style="font-size:11.5px">Ingresa el PIN de Autor para habilitar el generador de claves:</label>
+                        <div style="display:flex; gap:8px; margin-top:6px">
+                            <input type="password" id="pinAdminLic" placeholder="PIN de autor" style="max-width:160px; font-size:13px">
+                            <button type="button" class="btn btn-primary" id="btnDesbloquearAdminLic" style="font-size:12px">Entrar</button>
+                        </div>
+                    </div>
+                    <div id="panelGenLic" style="display:none">
+                        <div style="color:var(--ok); font-weight:600; margin-bottom:8px">✓ Panel de Administrador Habilitado</div>
+                        <label for="adminInputDeviceId" style="font-size:11.5px">Pega el Código del dispositivo del compañero (TLM-XXXX-YYYY):</label>
+                        <input type="text" id="adminInputDeviceId" placeholder="TLM-XXXX-YYYY" style="font-family:monospace; text-transform:uppercase; margin-top:4px">
+                        <div class="btn-row" style="margin-top:8px">
+                            <button type="button" class="btn btn-primary" id="btnAdminGenerarClave" style="flex:1">Generar Clave de Activación 🔑</button>
+                        </div>
+                        <div id="adminResultadoClave" style="display:none; margin-top:10px; background:var(--card-muted); border:1px solid var(--bd); border-radius:8px; padding:10px">
+                            <div style="font-size:11px; color:var(--tx-muted)">Clave de activación generada:</div>
+                            <div id="adminClaveTexto" style="font-family:monospace; font-weight:800; font-size:16px; color:var(--primary); letter-spacing:1px; margin:6px 0"></div>
+                            <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap">
+                                <button type="button" class="btn btn-secondary" id="btnAdminCopiarClave" style="font-size:11.5px; flex:1">📋 Copiar Clave</button>
+                                <button type="button" class="btn" id="btnAdminCompartirWhatsApp" style="font-size:11.5px; flex:1; background:#25D366; color:#fff">💬 Enviar por WhatsApp</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <!-- Créditos Oficiales -->
+            <div style="text-align:center; padding:16px 8px; font-size:11.5px; color:var(--tx-muted); line-height:1.5">
+                <div>© 2026 <strong>Mis Ingresos</strong> · Control de Ingresos y Nómina Laboral</div>
+                <div>Desarrollado y protegido por <strong>William Gómez (@WilliamGomez27)</strong></div>
+                <div style="font-size:10.5px; margin-top:2px">Todos los derechos reservados · Prohibida su copia o distribución no autorizada.</div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Barra de navegación inferior -->
+    <nav class="tab-bar">
+        <div class="tab-bar-inner">
+            <button class="tab-btn" id="tab-resumen" data-view="view-resumen">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z">
+                    </path>
+                </svg>
+                Resumen
+            </button>
+            <button class="tab-btn" id="tab-jornadas" data-view="view-jornadas">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                Turnos
+            </button>
+            <button class="tab-btn" id="tab-horas" data-view="view-horas">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z">
+                    </path>
+                </svg>
+                Historial
+            </button>
+            <button class="tab-btn" id="tab-ajustes" data-view="view-ajustes">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z">
+                    </path>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                </svg>
+                Ajustes
+            </button>
+        </div>
+    </nav>
+
+    <!-- Modal Zoom de Verificación de Turno Programado / Realizado -->
+    <div class="modal-backdrop" id="modalZoomTurno" role="dialog" aria-modal="true" aria-labelledby="zoomModalTitle">
+        <div class="modal-card modal-zoom-card" id="modalZoomCard">
+            <!-- Header con título y botón cerrar -->
+            <div class="zoom-header">
+                <div class="zoom-title-container" id="zoomModalTitle">
+                    <span class="zoom-title-accent">Turno</span>
+                    <span class="zoom-title-main" id="zoomModalSubtitle">Programado</span>
+                </div>
+                <button type="button" class="btn-delete-icon" id="btnCerrarZoomX" aria-label="Cerrar vista de turno" style="width:34px; height:34px">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Navegación entre días (Anterior / Siguiente) -->
+            <div class="zoom-nav-row">
+                <button type="button" class="zoom-nav-btn" id="btnZoomDiaAnterior" aria-label="Ver día anterior">
+                    ◀ Día anterior
+                </button>
+                <span id="zoomNavIndicador" style="font-size:11.5px; color:var(--tx-muted); font-weight:600"></span>
+                <button type="button" class="zoom-nav-btn" id="btnZoomDiaSiguiente" aria-label="Ver día siguiente">
+                    Día siguiente ▶
+                </button>
+            </div>
+
+            <!-- Tarjeta 1: Fecha y Resumen del Turno -->
+            <div class="zoom-card-top">
+                <div class="zoom-date-group">
+                    <div class="zoom-day-circle" id="zoomDayCircle">21</div>
+                    <div class="zoom-date-text">
+                        <div class="zoom-day-name" id="zoomDayName">Miércoles</div>
+                        <div class="zoom-month-year" id="zoomMonthYear">Octubre de 2026</div>
+                        <div class="zoom-extra-note" id="zoomExtraNote" style="display:none"></div>
+                        <div class="zoom-badges-row" id="zoomBadgesRow" style="display:none"></div>
+                    </div>
+                </div>
+                <div class="zoom-shift-hero" id="zoomShiftHero">13:00-22:09</div>
+            </div>
+
+            <!-- Tarjeta 2: Distribución del Turno -->
+            <div class="zoom-section-title" id="zoomDistSectionTitle">Distribución del turno</div>
+            <div class="zoom-distribution-card" id="zoomDistCard">
+                <div class="zoom-distribution-top" id="zoomDistTopRow">
+                    <span class="zoom-dist-label" id="zoomDistLabel">Horario Laboral</span>
+                    <span class="zoom-dist-duration" id="zoomDistDuration">Duración <strong id="zoomDistDurationVal">9,2 hrs.</strong></span>
+                </div>
+                <div class="zoom-bio-grid" id="zoomBioGrid">
+                    <!-- Entrada -->
+                    <div class="zoom-bio-item">
+                        <div class="zoom-bio-icon" title="Entrada / Marcación">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                        </div>
+                        <div class="zoom-bio-info">
+                            <div class="zoom-bio-time" id="zoomBioEntrada">13:00</div>
+                            <div class="zoom-bio-label" id="zoomBioEntradaLabel">Marcación Biométrica</div>
+                        </div>
+                    </div>
+                    <!-- Salida -->
+                    <div class="zoom-bio-item">
+                        <div class="zoom-bio-icon" title="Salida / Marcación">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                        </div>
+                        <div class="zoom-bio-info">
+                            <div class="zoom-bio-time" id="zoomBioSalida">22:09</div>
+                            <div class="zoom-bio-label" id="zoomBioSalidaLabel">Marcación Biométrica</div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Contenedor alternativo para Descanso / Ausencia / Incapacidad / Sin registro -->
+                <div id="zoomNovedadContent" style="display:none; padding:4px 0"></div>
+            </div>
+
+            <!-- Tarjeta 3: Liquidación de Recargos y Horas Extras (Estilo Devengado $) -->
+            <div class="zoom-breakdown-card" id="zoomBreakdownCard">
+                <div class="zoom-breakdown-header">
+                    <div class="zoom-breakdown-title" id="zoomBreakdownTitle">Liquidación de Recargos y Horas</div>
+                    <div class="zoom-devengado-total" id="zoomDevengadoTotal">$0</div>
+                </div>
+                <div class="zoom-breakdown-list" id="zoomChipsContainer"></div>
+            </div>
+
+            <!-- Tarjeta 4: Ajuste Rápido por Horas Extra (Guarda Automático) -->
+            <div class="zoom-extras-card" id="zoomQuickExtrasBox" style="display:none">
+                <div class="zoom-extras-head">
+                    <span class="zoom-extras-title">⚡ Horas extra rápidas</span>
+                    <span class="zoom-extras-autosave">Guarda automático</span>
+                </div>
+                <div class="zoom-extras-grid" id="zoomQuickExtrasGrid">
+                    <button type="button" class="zoom-extra-btn" data-extra-mins="0" id="btnZoomExtraBase">9:09 base</button>
+                    <button type="button" class="zoom-extra-btn" data-extra-mins="30">+30 min</button>
+                    <button type="button" class="zoom-extra-btn" data-extra-mins="60">+1 hora</button>
+                    <button type="button" class="zoom-extra-btn" data-extra-mins="90">+1h 30m</button>
+                    <button type="button" class="zoom-extra-btn" data-extra-mins="120">+2 horas</button>
+                </div>
+            </div>
+
+            <!-- Tarjeta 5: Compensado vs Sin Compensar (visible en domingos / festivos) -->
+            <div class="zoom-comp-card" id="zoomCompBox" style="display:none">
+                <div class="zoom-extras-head">
+                    <span class="zoom-extras-title">📅 Liquidación Dom / Festivo</span>
+                    <span class="zoom-extras-autosave">Guarda automático</span>
+                </div>
+                <div class="zoom-comp-grid" id="zoomCompGrid">
+                    <button type="button" class="zoom-comp-btn" data-comp-mode="auto">Auto (Talma)</button>
+                    <button type="button" class="zoom-comp-btn" data-comp-mode="comp">Comp. (0.90/1.25)</button>
+                    <button type="button" class="zoom-comp-btn" data-comp-mode="sincomp">Sin comp. (1.90/2.25)</button>
+                </div>
+            </div>
+
+            <!-- Botones de Acción -->
+            <div style="display:flex; gap:8px; margin-top:14px; flex-wrap:wrap">
+                <button type="button" class="btn btn-secondary" id="btnZoomEliminar" style="flex:1; color:var(--err); min-width:100px">
+                    🗑️ Eliminar
+                </button>
+                <button type="button" class="btn btn-secondary" id="btnZoomEditar" style="flex:1; min-width:120px">
+                    ✏️ Editar
+                </button>
+                <button type="button" class="btn btn-primary" id="btnZoomCerrar" style="flex:1; min-width:100px">
+                    ✕ Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL IMPORTAR MALLA LABORAL (TALMA OCR v4) ================= -->
+    <div class="modal-backdrop" id="modalMalla" role="dialog" aria-modal="true" aria-label="Leer Malla Laboral">
+        <div class="modal-card" style="max-width:560px; max-height:92vh; overflow-y:auto">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
+                <div style="font-weight:700; font-size:16px">📸 Leer Malla Laboral (Talma)</div>
+                <button type="button" class="btn-delete-icon" id="modalMallaCerrarX" aria-label="Cerrar" style="color:var(--tx-muted)">✕</button>
+            </div>
+
+            <p style="font-size:12.5px; color:var(--tx-muted); margin-bottom:10px">
+                Adjunta el pantallazo de <strong>tuexperiencia.talma.com.co</strong> (o pégalo con <code>Ctrl+V</code>).
+                Soporta vista móvil y vista web (<code>DLDE</code>, <code>ARAA</code>, <code>ARZ3</code>, tarjetas celestes y bloques verdes <strong>L</strong>).
+            </p>
+
+            <div class="form-grid" style="margin-bottom:10px">
+                <div>
+                    <label for="mallaMes">Mes de la malla</label>
+                    <input type="month" id="mallaMes">
+                </div>
+                <div>
+                    <label for="mallaDuracion">Duración turno (hh:mm o h)</label>
+                    <input type="text" id="mallaDuracion" value="9:09" placeholder="9:09 o 9.15">
+                </div>
+            </div>
+
+            <div class="drop-zone-malla" id="dropZoneMalla">
+                <div style="font-size:26px; margin-bottom:4px">📎🖼️</div>
+                <div style="font-weight:700; font-size:13.5px; color:var(--primary-text)" id="dropZoneLabel">Toca aquí para adjuntar el pantallazo de tu malla</div>
+                <div style="font-size:11.5px; color:var(--tx-muted); margin-top:2px">JPG, PNG, WebP · Arrastra aquí o pega con Ctrl+V</div>
+                <input type="file" id="inputFileMalla" accept="image/*" style="display:none">
+            </div>
+
+            <details class="malla-preview-details" id="mallaPreviewDetails" style="display:none">
+                <summary>👁️ Ver pantallazo adjunto para comparar</summary>
+                <img id="mallaImgPreview" class="malla-preview-img" alt="Vista previa de la malla laboral">
+            </details>
+
+            <div id="mallaAvisoMes" class="malla-warn-box" style="display:none"></div>
+
+            <div id="mallaOcrEstado" style="display:none; background:var(--card-muted); padding:10px; border-radius:8px; margin-bottom:10px; font-size:12.5px; border:1px solid var(--bd)">
+                <div style="display:flex; justify-content:space-between; font-weight:600">
+                    <span id="mallaOcrTexto">Analizando imagen...</span>
+                    <span id="mallaOcrPct">0%</span>
+                </div>
+                <div class="ocr-progress-bar"><div class="ocr-progress-fill" id="mallaOcrFill"></div></div>
+            </div>
+
+            <div id="mallaResultadosBox" style="display:none">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px">
+                    <span style="font-weight:700; font-size:13px" id="mallaResumenDetectado">Días detectados</span>
+                    <button type="button" class="btn btn-secondary" id="btnRecalcularSalidasMalla" style="font-size:11.5px; padding:4px 9px">🔄 Recalcular salidas</button>
+                </div>
+
+                <div class="malla-tabla-wrap">
+                    <table class="malla-tabla">
+                        <thead>
+                            <tr>
+                                <th style="width:48px">Día</th>
+                                <th style="width:104px">Tipo</th>
+                                <th style="width:86px">Entrada</th>
+                                <th style="width:86px">Salida</th>
+                                <th>Puesto / Nota</th>
+                                <th style="min-width:120px">Tu registro</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mallaTablaBody"></tbody>
+                    </table>
+                </div>
+
+                <div id="mallaLeyendaConsistencia" class="malla-ok-box" style="margin:6px 0 10px; font-size:12px">
+                    🔒 Tus ajustes (horas extra, salidas reales, compensación de festivos y novedades) se conservan. Solo se actualizan los días que no has modificado.
+                    <div id="mallaResumenConsistencia" style="margin-top:4px; font-weight:600"></div>
+                </div>
+
+                <div style="display:flex; gap:8px">
+                    <button type="button" class="btn btn-secondary" id="modalMallaCancelar" style="flex:1">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="btnConfirmarImportMalla" style="flex:2">✅ Guardar Malla en Calendario</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de confirmación -->
+    <div class="modal-backdrop" id="modalConfirm">
+        <div class="modal-card">
+            <div style="font-weight:700; font-size:16px; margin-bottom:8px" id="modalTitle">¿Estás seguro?</div>
+            <div style="font-size:13.5px; color:var(--tx-muted); margin-bottom:16px" id="modalText">Esta acción no se
+                puede deshacer.</div>
+            <div style="display:flex; gap:8px; justify-content:flex-end">
+                <button type="button" class="btn btn-secondary" id="modalCancel">Cancelar</button>
+                <button type="button" class="btn btn-danger" id="modalOk">Eliminar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Código QR -->
+    <div class="modal-backdrop" id="modalQR">
+        <div class="modal-card" style="text-align:center">
+            <div style="font-weight:700; font-size:16px; margin-bottom:6px">Sincronizar por Código QR</div>
+            <div id="modalQRDesc" style="font-size:13px; color:var(--tx-muted); margin-bottom:14px">
+                Apunta con la cámara de tu celular a este código para abrir la app y transferir tus datos.
+            </div>
+            <div id="qrSvgWrapper" style="display:flex; justify-content:center; margin-bottom:12px"></div>
+            <div style="display:flex; gap:8px; justify-content:center">
+                <button type="button" class="btn btn-secondary" id="btnCopiarLinkQR" style="font-size:12.5px">🔗 Copiar
+                    enlace directo</button>
+                <button type="button" class="btn btn-primary" id="modalQRCerrar"
+                    style="width:auto; padding:8px 18px">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Instalación y Acceso Directo -->
+    <div class="modal-backdrop" id="modalInstalar">
+        <div class="modal-card" style="max-width:480px; text-align:left">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px">
+                <div style="font-weight:700; font-size:16px">📲 Instalar y Crear Acceso Directo</div>
+                <button type="button" class="btn-delete-icon" id="modalInstalarCerrarX" aria-label="Cerrar modal"
+                    style="color:var(--tx-muted)">✕</button>
+            </div>
+
+            <p style="font-size:12.5px; color:var(--tx-muted); margin-bottom:12px">
+                Usa <strong>Mis Ingresos</strong> como una aplicación nativa en tu dispositivo, sin conexión a internet
+                y accesible con un solo toque desde tu pantalla de inicio o escritorio.
+            </p>
+
+            <!-- Pestañas por dispositivo -->
+            <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px; margin-bottom:14px">
+                <button type="button" class="btn btn-secondary inst-tab-btn active" data-inst-tab="inst-android"
+                    style="font-size:12px; padding:7px 2px">📱 Android</button>
+                <button type="button" class="btn btn-secondary inst-tab-btn" data-inst-tab="inst-ios"
+                    style="font-size:12px; padding:7px 2px">🍏 iPhone/iPad</button>
+                <button type="button" class="btn btn-secondary inst-tab-btn" data-inst-tab="inst-pc"
+                    style="font-size:12px; padding:7px 2px">💻 Computadora</button>
+            </div>
+
+            <!-- Panel Android -->
+            <div id="inst-android" class="inst-panel">
+                <div id="boxPwaNative"
+                    style="display:none; margin-bottom:12px; background:var(--primary-light); padding:10px; border-radius:8px; border:1px solid var(--bd-focus); text-align:center">
+                    <p style="font-size:12.5px; font-weight:600; color:var(--primary-text); margin-bottom:8px">¡Tu
+                        navegador permite instalación directa en 1 toque!</p>
+                    <button type="button" class="btn btn-primary" id="btnInstalarPwaDirecto">📲 Instalar aplicación
+                        ahora</button>
+                </div>
+                <ol style="font-size:12.5px; color:var(--tx); padding-left:18px; margin:0 0 12px 0; line-height:1.6">
+                    <li>Toca el botón de opciones <strong>(⋮ tres puntos)</strong> en la esquina superior de Chrome o tu
+                        navegador.</li>
+                    <li>Selecciona <strong>"Instalar aplicación"</strong> o <strong>"Agregar a la pantalla
+                            principal"</strong>.</li>
+                    <li>Confirma pulsando <strong>"Instalar"</strong> o <strong>"Agregar"</strong>. Se creará el acceso
+                        directo con el icono oficial en tu pantalla.</li>
+                </ol>
+            </div>
+
+            <!-- Panel iOS -->
+            <div id="inst-ios" class="inst-panel" style="display:none">
+                <ol style="font-size:12.5px; color:var(--tx); padding-left:18px; margin:0 0 12px 0; line-height:1.6">
+                    <li>Abre esta página en el navegador <strong>Safari</strong> de tu iPhone o iPad.</li>
+                    <li>Toca el botón <strong>Compartir</strong> (icono de cuadrado con flecha hacia arriba <strong>⎋ /
+                            ⬆️</strong> en la barra inferior).</li>
+                    <li>Desplázate hacia abajo y selecciona <strong>"Agregar al inicio" (Add to Home Screen ➕)</strong>.
+                    </li>
+                    <li>Toca <strong>"Agregar"</strong> en la esquina superior derecha.</li>
+                </ol>
+            </div>
+
+            <!-- Panel Computadora (Windows / Mac) -->
+            <div id="inst-pc" class="inst-panel" style="display:none">
+                <div
+                    style="background:var(--card-muted); padding:12px; border-radius:8px; border:1px solid var(--bd); margin-bottom:12px">
+                    <div style="font-weight:600; font-size:13px; margin-bottom:4px">🖥️ Acceso Directo de Escritorio
+                        para Windows</div>
+                    <p style="font-size:12px; color:var(--tx-muted); margin-bottom:10px">
+                        Descarga el archivo de acceso directo oficial y colócalo en tu Escritorio para abrir la
+                        aplicación directamente:
+                    </p>
+                    <button type="button" class="btn btn-primary" id="btnDescargarAccesoDirectoModal"
+                        style="width:100%; font-size:13px">
+                        📥 Descargar Acceso Directo de Escritorio (.url)
+                    </button>
+                </div>
+                <div style="font-size:12.5px; line-height:1.5">
+                    <strong>Opción navegador (Chrome o Edge en PC/Mac):</strong>
+                    <ul style="padding-left:18px; margin:4px 0 0 0">
+                        <li>Haz clic en el icono <strong>⊕ (Instalar aplicación)</strong> a la derecha de la barra de
+                            direcciones.</li>
+                        <li>O ve a <strong>Menú (⋮) → Guardar y compartir → Instalar Mis Ingresos...</strong></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div
+                style="display:flex; justify-content:flex-end; margin-top:14px; padding-top:10px; border-top:1px solid var(--bd)">
+                <button type="button" class="btn btn-secondary" id="modalInstalarCerrar">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Activación de Licencia y Protección de Autoría -->
+    <div class="modal-backdrop" id="modalActivacionLicencia" role="dialog" aria-modal="true" style="display:none; z-index:99999; backdrop-filter:blur(8px); background:rgba(0,0,0,0.85)">
+        <div class="modal-card" style="max-width:440px; border-radius:18px; border:1px solid var(--bd); box-shadow:0 20px 50px rgba(0,0,0,0.5)">
+            <div style="text-align:center; margin-bottom:14px">
+                <div style="font-size:38px; margin-bottom:4px">🛡️</div>
+                <div style="font-weight:800; font-size:18px; color:var(--tx)">Activación de Licencia Requerida</div>
+                <div style="font-size:12px; color:var(--tx-muted); margin-top:4px">
+                    Control de Ingresos Laborales · Desarrollado por <strong>William Gómez</strong>
+                </div>
+            </div>
+
+            <div style="background:var(--card-muted); border:1px solid var(--bd); border-radius:12px; padding:12px; margin-bottom:14px; text-align:center">
+                <div style="font-size:11.5px; color:var(--tx-muted); text-transform:uppercase; letter-spacing:0.5px">Código Único de tu Dispositivo</div>
+                <div id="lblDeviceIdModal" style="font-family:monospace; font-weight:800; font-size:20px; color:var(--primary); letter-spacing:1.5px; margin:6px 0">
+                    Cargando…
+                </div>
+                <div style="display:flex; gap:8px; justify-content:center; margin-top:8px">
+                    <button type="button" class="btn btn-secondary" id="btnCopiarDeviceIdModal" style="font-size:12px; padding:5px 12px">
+                        📋 Copiar Código
+                    </button>
+                    <a id="btnPedirClaveWhatsApp" target="_blank" class="btn" style="background:#25D366; color:#fff; font-size:12px; padding:5px 12px; text-decoration:none; display:inline-flex; align-items:center; gap:4px">
+                        💬 Pedir Clave a William
+                    </a>
+                </div>
+            </div>
+
+            <div style="margin-bottom:16px">
+                <label for="inputClaveActivacion" style="font-size:12.5px; font-weight:600; display:block; margin-bottom:6px">
+                    Ingresa tu clave de activación:
+                </label>
+                <input type="text" id="inputClaveActivacion" placeholder="ACT-XXXX-XXXX-XXXX"
+                    style="width:100%; font-family:monospace; font-size:15px; font-weight:700; text-align:center; letter-spacing:1.5px; text-transform:uppercase; padding:10px; border-radius:8px">
+                <div id="msgErrorActivacion" style="color:var(--err); font-size:11.5px; margin-top:6px; display:none; text-align:center">
+                    ⚠️ Clave incorrecta para este dispositivo. Verifica e intenta nuevamente.
+                </div>
+            </div>
+
+            <div class="btn-row">
+                <button type="button" class="btn btn-primary" id="btnValidarActivacion" style="width:100%; padding:10px; font-size:14px; font-weight:700">
+                    Desbloquear Aplicación ✓
+                </button>
+            </div>
+
+            <div style="margin-top:14px; text-align:center; font-size:11px; color:var(--tx-muted); border-top:1px solid var(--bd); padding-top:10px">
+                🔒 Licencia personal vinculada a este equipo · Prohibida su copia o redistribución.
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast flotante de notificación -->
+    <div id="toast" role="status">Mensaje</div>
+
+    <!-- Contenedor exclusivo para impresión / PDF (Formato Volante Oficial) -->
+    <div id="printVolante" aria-hidden="true"></div>
+
+    <!-- ================= LÓGICA JAVASCRIPT ================= -->
+
+    <script type="module" src="./js/main.js"></script>
+</body>
+
+</html>

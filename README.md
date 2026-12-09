@@ -2,7 +2,7 @@
 
 [![GitHub Pages](https://img.shields.io/badge/App%20en%20vivo-GitHub%20Pages-success?style=flat-square&logo=github)](https://williamgomez27.github.io/Control_Ingresos_Nomina/)
 [![PWA Ready](https://img.shields.io/badge/PWA-100%25%20Offline-blue?style=flat-square&logo=pwa)](https://williamgomez27.github.io/Control_Ingresos_Nomina/)
-[![Versión](https://img.shields.io/badge/Versi%C3%B3n-V1.0.5-0ea5e9?style=flat-square)](https://github.com/WilliamGomez27/Control_Ingresos_Nomina/releases)
+[![Versión](https://img.shields.io/badge/Versi%C3%B3n-V2.0.0-0ea5e9?style=flat-square)](https://github.com/WilliamGomez27/Control_Ingresos_Nomina/releases)
 [![Licencia](https://img.shields.io/badge/Uso-Personal%20y%20Laboral-informational?style=flat-square)](https://github.com/WilliamGomez27/Control_Ingresos_Nomina)
 
 Aplicación web progresiva (PWA) de una sola página diseñada para llevar el control detallado, transparente y automático de los ingresos de un trabajador con pago **quincenal o mensual** en Colombia.
@@ -36,7 +36,8 @@ Para mantener trazabilidad y poder regresar de forma segura a la versión establ
 | Tag Git | Commit | Descripción |
 |---|---|---|
 | **`v1.0.0`** | `c6c84fd` | Versión estable anterior en producción (base previa a V1.0.5). |
-| **`V1.0.5`** | *(actual)* | Versión combinada con Malla Talma, Pago Mensual/Quincenal, Volante PDF oficial, Zoom rápido y correcciones de integridad/calidad. |
+| **`V1.0.5`** | `99543eb` | Versión combinada con Malla Talma, Pago Mensual/Quincenal, Volante PDF oficial, Zoom rápido y correcciones de integridad/calidad. |
+| **`V2.0.0`** | *(actual)* | Consistencia de datos al recargar Malla Talma y arquitectura modular en `src/` compilada a un único HTML con Vite (`mis-ingresos-v6`). |
 
 En caso de requerir volver a la versión anterior en producción:
 ```bash
@@ -117,18 +118,53 @@ Si ejecutas el archivo HTML directamente desde tu disco duro sin internet:
 
 ## 🛠️ Estructura del Proyecto
 
+El código fuente está organizado en módulos dentro de `src/` y se compila con **Vite** (`vite-plugin-singlefile`) hacia un archivo HTML autónomo para GitHub Pages y uso local:
+
 ```text
 Control_Ingresos_Nomina/
-├── index.html                      # Archivo principal para GitHub Pages y uso web
-├── Control de Ingresos_Talma.html  # Archivo espejo idéntico para uso local
+├── src/                            # Código fuente modular (desarrollo)
+│   ├── index.html                  # Estructura HTML de la aplicación
+│   ├── css/                        # Hojas de estilo separadas
+│   │   ├── base.css                # Variables, tema claro/oscuro, diseño base
+│   │   ├── componentes.css         # Tarjetas, modales, Zoom, calendario, prestaciones
+│   │   ├── impresion.css           # Formato de desprendible PDF oficial
+│   │   └── malla.css               # Estilos del lector de malla Talma
+│   └── js/                         # Módulos ES organizados por responsabilidad
+│       ├── config.js               # Constantes legales (SMMLV, AUX, Ley 2466) y reglas
+│       ├── state.js                # Estado compartido, almacenamiento seguro (LS) y hooks
+│       ├── utils.js                # Formateadores, rangos de corte, toast y modales
+│       ├── festivos.js             # Algoritmo oficial de festivos de Colombia
+│       ├── datos.js                # Saneamiento, lectura/escritura y migraciones
+│       ├── calculos.js             # Clasificación de turnos, recargos, extras e IBC
+│       ├── prestaciones.js         # Prima, cesantías, intereses y vacaciones
+│       ├── calendario.js           # Grilla semanal, turnos frecuentes y Modal Zoom
+│       ├── resumen.js              # Resumen, historial, detalles y ajustes
+│       ├── volante.js              # Copia para WhatsApp y desprendible PDF
+│       ├── sync.js                 # Sincronización por código, QR, JSON, CSV y Gist
+│       ├── malla.js                # Lector OCR de malla Talma y consistencia al recargar
+│       ├── instalacion.js          # Modal de instalación PWA y acceso directo
+│       ├── licencia.js             # Protección de autoría y licenciamiento
+│       └── main.js                 # Punto de entrada e inicialización
+├── index.html                      # Compilado único para GitHub Pages y PWA
+├── Control de Ingresos_Talma.html  # Copia compilada idéntica para uso local
 ├── manifest.json                   # Manifiesto oficial PWA (iconos, temas, inicio)
 ├── sw.js                           # Service Worker (red primero; sin conexión usa la copia guardada)
 ├── icons/                          # Iconos PWA (SVG y PNG 192x192 / 512x512)
-├── test.js                         # Suite de pruebas automatizadas
+├── vite.config.mjs                 # Configuración de Vite (desarrollo y single-file build)
+├── package.json                    # Scripts: npm run dev / npm run build / npm test
+├── test.js                         # Suite de pruebas automatizadas sobre módulos y compilado
 ├── generador_licencias.html        # Utilidad local de licencias por dispositivo
 ├── licencias.js                    # Módulo auxiliar de licencias
 ├── README.md                       # Documentación y control de versiones del proyecto
 └── SECURITY.md                     # Política de seguridad del repositorio
+```
+
+### Flujo de desarrollo y compilación
+```bash
+npm install      # Instala Vite y vite-plugin-singlefile (solo una vez)
+npm run dev      # Servidor local con recarga instantánea sobre src/
+npm test         # Ejecuta las pruebas automatizadas sobre src/js/ y el compilado
+npm run build    # Compila src/ en un solo HTML y actualiza index.html y Control de Ingresos_Talma.html
 ```
 
 ---
