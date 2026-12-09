@@ -47,6 +47,7 @@ function pwaAssetsAndSyncPlugin() {
 
 export default defineConfig({
     root: srcDir,
+    envDir: rootDir,
     cacheDir: path.resolve(rootDir, "node_modules/.vite"),
     publicDir: false,
     build: {

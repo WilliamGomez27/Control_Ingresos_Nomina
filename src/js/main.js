@@ -34,6 +34,7 @@ import { autoSyncCheck, checkUrlSync, initSyncUI } from "./sync.js";
 import { initMallaUI } from "./malla.js";
 import { initInstalacionUI } from "./instalacion.js";
 import { initModalConfirm } from "./utils.js";
+import { programarTelemetriaDiaria } from "./telemetria.js";
 
 // =============================================================
 // PUNTO DE ENTRADA E INICIALIZACIÓN DE LA APLICACIÓN
@@ -318,6 +319,7 @@ export function initApp() {
     iniciarProteccionAnticopia();
     verificarAccesoLicencia();
     initServiceWorker();
+    programarTelemetriaDiaria();
 }
 
 if (typeof document !== "undefined" && !(typeof window !== "undefined" && window.__IS_TEST_ENV__)) {

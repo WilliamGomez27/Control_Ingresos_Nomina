@@ -90,7 +90,7 @@ export function generarDeviceId() {
 }
 
 export function calcularClaveActivacion(deviceId) {
-    if (!deviceId) return "";
+    if (!deviceId || !LIC_SECRET) return "";
     const cleanId = deviceId.trim().toUpperCase();
     const str = cleanId + ":" + LIC_SECRET;
     let h1 = 0x811c9dc5;
@@ -108,9 +108,9 @@ export function calcularClaveActivacion(deviceId) {
 export function validarClaveActivacion(deviceId, clave) {
     if (!clave) return false;
     const cleanClave = clave.trim().toUpperCase();
-    if (cleanClave === MASTER_DEV_KEY) return true;
+    if (MASTER_DEV_KEY && cleanClave === MASTER_DEV_KEY) return true;
     const esperada = calcularClaveActivacion(deviceId);
-    return cleanClave === esperada;
+    return Boolean(esperada && cleanClave === esperada);
 }
 
 export function estaLicenciaActiva() {
@@ -235,10 +235,14 @@ export function initLicenciaUI() {
         };
     }
 
+    if (!PIN_ADMIN_AUTOR && $("cardAdminLicencias")) {
+        $("cardAdminLicencias").style.display = "none";
+    }
+
     if ($("btnDesbloquearAdminLic")) {
         $("btnDesbloquearAdminLic").onclick = () => {
             const pin = $("pinAdminLic") ? $("pinAdminLic").value.trim() : "";
-            if (pin === PIN_ADMIN_AUTOR) {
+            if (PIN_ADMIN_AUTOR && pin === PIN_ADMIN_AUTOR) {
                 if ($("panelPinAdmin")) $("panelPinAdmin").style.display = "none";
                 if ($("panelGenLic")) $("panelGenLic").style.display = "block";
                 mostrarToast("✓ Panel de Administrador activado");

@@ -5,3 +5,8 @@ dist/
 *.log
 .DS_Store
 Thumbs.db
+scripts/
+.env*
+!.env.example
+generador_licencias.html
+licencias.js

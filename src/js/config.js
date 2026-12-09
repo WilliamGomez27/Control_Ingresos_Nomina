@@ -4,9 +4,20 @@
 
 export const AUTOR_OFICIAL = "William Gomez";
 export const REPO_OFICIAL = "WilliamGomez27/Control_Ingresos_Nomina";
-export const LIC_SECRET = "WG-NOMINA-2026-TALMA-PROTECT-KEY-9281";
-export const MASTER_DEV_KEY = "WG-TALMA-2026-DEV";
-export const PIN_ADMIN_AUTOR = "2727";
+export const APP_VERSION = "2.0.0";
+// Valores sensibles inyectados en compilación desde .env.local (nunca quemados en GitHub)
+export const TELEMETRIA_URL = (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.VITE_TELEMETRIA_URL)
+    || (typeof globalThis !== "undefined" && globalThis.__TEST_CFG__ && globalThis.__TEST_CFG__.TELEMETRIA_URL)
+    || "";
+export const LIC_SECRET = (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.VITE_LIC_SECRET)
+    || (typeof globalThis !== "undefined" && globalThis.__TEST_CFG__ && globalThis.__TEST_CFG__.LIC_SECRET)
+    || "";
+export const MASTER_DEV_KEY = (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.VITE_MASTER_DEV_KEY)
+    || (typeof globalThis !== "undefined" && globalThis.__TEST_CFG__ && globalThis.__TEST_CFG__.MASTER_DEV_KEY)
+    || "";
+export const PIN_ADMIN_AUTOR = (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.VITE_PIN_ADMIN)
+    || (typeof globalThis !== "undefined" && globalThis.__TEST_CFG__ && globalThis.__TEST_CFG__.PIN_ADMIN_AUTOR)
+    || "";
 
 export const DOMINIOS_AUTORIZADOS = [
     "localhost",

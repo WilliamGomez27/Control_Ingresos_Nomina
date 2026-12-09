@@ -1,6 +1,6 @@
 // Service Worker para Control de Ingresos Laborales PWA
 // Estrategia: red primero (siempre trae la última versión con conexión) y copia guardada sin conexión.
-const CACHE_NAME = 'mis-ingresos-v9';
+const CACHE_NAME = 'mis-ingresos-v12';
 const ASSETS = [
   './',
   './index.html',

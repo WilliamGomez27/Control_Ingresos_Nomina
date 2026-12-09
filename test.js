@@ -95,8 +95,13 @@ function setupTestGlobals() {
 
 (async () => {
     setupTestGlobals();
+    globalThis.__TEST_CFG__ = {
+        LIC_SECRET: 'TEST-ONLY-SECRET-KEY-2026',
+        MASTER_DEV_KEY: 'WG-TEST-DEV-2026',
+        PIN_ADMIN_AUTOR: '0000'
+    };
 
-    let config, stateMod, utils, festivos, datos, calculos, prestaciones, calendario, resumen, licencia, malla;
+    let config, stateMod, utils, festivos, datos, calculos, prestaciones, calendario, resumen, licencia, malla, telemetria;
     try {
         config = await import('./src/js/config.js');
         stateMod = await import('./src/js/state.js');
@@ -109,6 +114,7 @@ function setupTestGlobals() {
         resumen = await import('./src/js/resumen.js');
         licencia = await import('./src/js/licencia.js');
         malla = await import('./src/js/malla.js');
+        telemetria = await import('./src/js/telemetria.js');
     } catch (e) {
         console.error('❌ Error al cargar los módulos de src/js/:', e);
         process.exit(1);
@@ -445,12 +451,41 @@ function setupTestGlobals() {
     assert(licencia.validarClaveActivacion('TLM-94B2-7E1A', clave1), "La clave generada valida exitosamente para su respectivo Device ID");
     assert(!licencia.validarClaveActivacion('TLM-94B2-7E1A', 'ACT-0000-0000-0000'), "Una clave falsa o adulterada es rechazada");
     assert(!licencia.validarClaveActivacion('TLM-AAAA-BBBB', clave1), "La clave de un dispositivo NO funciona en un dispositivo diferente (protege la distribución)");
-    assert(licencia.validarClaveActivacion('CUALQUIERA', 'WG-TALMA-2026-DEV'), "La Master Developer Key de William permite bypass administrativo");
+    assert(!licencia.validarClaveActivacion('TLM-94B2-7E1A', ''), "Una clave vacía es rechazada defensivamente");
+    assert(licencia.validarClaveActivacion('CUALQUIERA', 'WG-TEST-DEV-2026'), "La Master Developer Key configurada permite bypass administrativo");
     assert(licencia.estaLicenciaActiva(), "El entorno de pruebas reporta licencia activa");
     assertEqual(licencia.formatearCodigoConGuiones('tlm94b27e1a', { prefijo: 'TLM', bloques: [4, 4] }), 'TLM-94B2-7E1A', 'formatearCodigoConGuiones inserta guiones automáticamente en códigos TLM');
     assertEqual(licencia.formatearCodigoConGuiones('94b27e1a', { prefijo: 'TLM', bloques: [4, 4], agregarPrefijoAuto: true }), 'TLM-94B2-7E1A', 'formatearCodigoConGuiones antepone TLM- y guiones cuando se ingresan solo los 8 caracteres');
     assertEqual(licencia.formatearCodigoConGuiones('TLM-94B2-', { prefijo: 'TLM', bloques: [4, 4], borrarAtras: true }), 'TLM-94B2', 'formatearCodigoConGuiones permite retroceder al borrar con Backspace');
-    assertEqual(licencia.formatearCodigoConGuiones('WG-TALMA-2026-DEV', { prefijo: 'ACT', bloques: [4, 4, 4], agregarPrefijoAuto: false, preservarPrefijoAlt: 'WG' }), 'WG-TALMA-2026-DEV', 'formatearCodigoConGuiones respeta Master Developer Key WG');
+    assertEqual(licencia.formatearCodigoConGuiones('WG-TEST-DEV-2026', { prefijo: 'ACT', bloques: [4, 4, 4], agregarPrefijoAuto: false, preservarPrefijoAlt: 'WG' }), 'WG-TEST-DEV-2026', 'formatearCodigoConGuiones respeta Master Developer Key WG');
+
+    const payTel = telemetria.construirPayloadTelemetria({ fechaRef: new Date('2026-12-09T12:00:00') });
+    assertEqual(payTel.tipo, 'uso_diario', 'Payload de telemetría declara tipo uso_diario');
+    assert(!('sal' in payTel) && !('dias' in payTel), 'Payload de telemetría NO incluye salarios ni turnos (estrictamente anónimo)');
+    delete mockStorage['app_last_ping_day'];
+    let telCalls = 0;
+    const mockFetchOk = async (_u, opts) => { telCalls++; assertEqual(opts.mode, 'no-cors', 'Telemetría usa mode no-cors compatible con Google Apps Script'); return { ok: true }; };
+    const rTelFail = await telemetria.enviarTelemetriaDiaria({
+        urlOverride: 'https://script.google.com/macros/s/demo/exec',
+        fetchImpl: async () => { throw new Error('offline'); },
+        fechaRef: new Date('2026-12-09T12:00:00')
+    });
+    assertEqual(rTelFail.enviado, false, 'Telemetría falla en silencio cuando el usuario está offline');
+    assertEqual(mockStorage['app_last_ping_day'], undefined, 'No marca el día como enviado si falló la red');
+    const rTelOk = await telemetria.enviarTelemetriaDiaria({
+        urlOverride: 'https://script.google.com/macros/s/demo/exec',
+        fetchImpl: mockFetchOk,
+        fechaRef: new Date('2026-12-09T12:00:00')
+    });
+    assertEqual(rTelOk.enviado, true, 'Telemetría envía 1 ping diario con URL https válida');
+    assertEqual(mockStorage['app_last_ping_day'], '2026-12-09', 'Telemetría persiste la fecha del último ping exitoso');
+    const rTelDup = await telemetria.enviarTelemetriaDiaria({
+        urlOverride: 'https://script.google.com/macros/s/demo/exec',
+        fetchImpl: mockFetchOk,
+        fechaRef: new Date('2026-12-09T18:00:00')
+    });
+    assertEqual(rTelDup.motivo, 'ya_enviado_hoy', 'Limita a máximo 1 ping diario por dispositivo');
+    assertEqual(telCalls, 1, 'No repite peticiones HTTP en el mismo día');
 
     // -------------------------------------------------------------
     // SUITE 11: CONSISTENCIA AL RECARGAR MALLA LABORAL TALMA
