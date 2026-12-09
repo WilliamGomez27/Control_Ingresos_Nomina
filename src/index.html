@@ -324,12 +324,12 @@
                 <p class="q-leyenda">Toca un día para registrarlo o editarlo. Número rojo: domingo o festivo.</p>
             </div>
 
-            <div class="card">
-                <div class="card-title">
-                    <span id="tituloRegistro">Registrar Turno o Novedad</span>
-                    <span id="festivoBadge" class="badge badge-ok" style="display: inline-flex;">🎉 Día de la
-                        Raza</span>
-                </div>
+            <details class="card" id="cardRegistroTurno">
+                <summary class="card-title">
+                    <span id="tituloRegistro">Registro Manual y Novedades</span>
+                    <span id="festivoBadge" class="badge badge-ok" style="display: none;"></span>
+                </summary>
+                <div style="margin-top:10px">
 
                 <!-- Selector de tipo de registro -->
                 <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:6px; margin-bottom:14px">
@@ -427,7 +427,7 @@
                 </div>
 
                 <p style="font-size:12px; color:var(--tx-muted); margin:6px 0" id="ayudaFestivoTexto">
-                    Domingos y festivos oficiales de Colombia se detectan automáticamente.
+                    Guardado automático al definir Entrada y Salida. Domingos y festivos oficiales de Colombia se detectan automáticamente.
                 </p>
 
                 <!-- Previsualización en vivo del turno o novedad -->
@@ -437,11 +437,12 @@
                     <div id="previewDetails">...</div>
                 </div>
 
-                <button type="button" class="btn btn-primary" id="jadd" title="Guardar cambios (o presiona la tecla Intro ↵)">
+                <button type="button" class="btn btn-primary" id="jadd" style="display:none" title="Guardar novedad">
                     💾 Guardar Turno
                 </button>
                 <div id="jmsg" style="font-size:12px; color:var(--tx-muted); margin-top:8px; text-align:center"></div>
-            </div>
+                </div>
+            </details>
 
             <details class="card" id="detalleJornadas">
                 <summary class="card-title">
@@ -472,17 +473,17 @@
 
             <div class="card">
                 <div class="card-title">
-                    <span>Recargos acumulados de la quincena</span>
-                    <span class="badge badge-ok">Automático</span>
+                    <span>Recargos y horas extra de la quincena</span>
+                    <span class="badge badge-ok">Solo lectura · Auto</span>
                 </div>
                 <p style="font-size:12.5px; color:var(--tx-muted); margin-bottom:12px">
-                    Calculados a partir de los turnos registrados en <strong id="recPeriodo">1–15 de octubre</strong>.
+                    Calculados automáticamente desde tus turnos en <strong id="recPeriodo">1–15 de octubre</strong>.
                     Se cobran el <strong id="recCobro">30 de octubre</strong>.
                 </p>
-                <div class="form-grid" id="recAuto"></div>
+                <div class="ro-rec-grid" id="recAuto"></div>
                 <div
                     style="display:flex; justify-content:space-between; font-size:14px; font-weight:700; padding-top:10px; border-top:1px solid var(--bd)">
-                    <span>Total recargos</span>
+                    <span>Total recargos y horas extra</span>
                     <span id="recTotal">$0</span>
                 </div>
                 <div class="btn-row" style="margin-top:12px; margin-bottom:0">
@@ -490,26 +491,6 @@
                         🖨️ Imprimir Desprendible de este corte (PDF)
                     </button>
                 </div>
-            </div>
-
-            <div class="card">
-                <div class="card-title">
-                    <span>Horas Extra Manuales (opcional)</span>
-                </div>
-                <p style="font-size:12.5px; color:var(--tx-muted); margin-bottom:12px">
-                    Úsalas solo si tu empresa te reportó horas extra adicionales por fuera de los turnos registrados.
-                </p>
-                <p style="font-size:12.5px; color:var(--tx-muted); margin-bottom:12px">
-                    Estas horas son de la quincena <strong id="horasPeriodo"></strong> y se cobran el <strong
-                        id="horasCobro"></strong>.
-                    Escríbelas y toca <strong>Guardar</strong> (o presiona Enter).
-                </p>
-                <div class="form-grid" id="horas"></div>
-                <div class="btn-row" style="margin-top:12px">
-                    <button type="button" class="btn btn-primary" id="btnGuardarHoras" style="flex:1">💾 Guardar horas
-                        extra</button>
-                </div>
-                <div id="estadoHoras" class="estado-horas" role="status" aria-live="polite"></div>
             </div>
 
             <!-- ================= TARJETA DE PRESTACIONES SOCIALES PROYECTADAS ================= -->
@@ -610,12 +591,13 @@
                 </details>
             </div>
 
-            <div class="card">
-                <div class="card-title">
-                    <span>Historial de Períodos Guardados</span>
-                </div>
+            <details class="card" id="cardHistorialPeriodos">
+                <summary class="card-title">
+                    <span>📚 Historial de Períodos Guardados</span>
+                    <span id="histCount" class="badge badge-ok">0 períodos</span>
+                </summary>
                 <div id="hist"></div>
-            </div>
+            </details>
         </section>
 
         <!-- ================= PESTAÑA 4: AJUSTES & RESPALDO ================= -->
@@ -639,13 +621,12 @@
                         <input type="text" id="bono" inputmode="numeric">
                     </div>
                     <div>
-                        <label for="divisorHoras">Jornada laboral semanal</label>
-                        <select id="divisorHoras">
-                            <option value="210">42 horas semanales (Divisor 210) · Ley 2101 (2026)</option>
-                            <option value="220">44 horas semanales (Divisor 220) · 2025</option>
-                            <option value="230">46 horas semanales (Divisor 230) · 2024</option>
-                            <option value="240">48 horas semanales (Divisor 240) · Anterior</option>
-                        </select>
+                        <label>Jornada laboral semanal</label>
+                        <div class="ro-static-field">
+                            <span>42 horas semanales · Divisor 210</span>
+                            <span class="badge badge-ok" style="font-size:10.5px">Ley 2101</span>
+                        </div>
+                        <input type="hidden" id="divisorHoras" value="210">
                     </div>
                     <div style="grid-column: span 2">
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px">
@@ -730,9 +711,13 @@
             </div>
 
             <!-- Fechas de Corte de la Empresa -->
-            <div class="card" id="cardFechasCorte">
-                <div class="card-title">
-                    <span>Modalidad de Pago y Fechas de Corte</span>
+            <details class="card" id="cardFechasCorte">
+                <summary class="card-title">
+                    <span>📅 Modalidad de Pago y Corte</span>
+                    <span id="badgeResumenCorte" class="badge badge-ok">Quincenal · Vencida</span>
+                </summary>
+                <div style="margin-top:10px">
+                <div style="margin-bottom:8px">
                     <span id="badgeDominicalAuto" class="badge badge-ok">Recargo Dom. Auto</span>
                 </div>
                 <div class="form-grid">
@@ -806,7 +791,8 @@
                     hasta jun-2025, 80% desde jul-2025, 90% desde jul-2026, 100% desde jul-2027) según la reforma
                     laboral de Colombia (Ley 2466 de 2025).
                 </p>
-            </div>
+                </div>
+            </details>
 
             <div class="card" id="cardConfigJornada">
                 <div class="card-title">
@@ -851,13 +837,13 @@
                     </div>
 
                     <div>
-                        <label for="noc">Inicio de la jornada nocturna (hora)</label>
-                        <div style="display:flex; gap:6px">
-                            <input type="text" id="noc" inputmode="numeric" style="flex:1">
-                            <button type="button" class="btn btn-secondary" id="btnNoc19" style="font-size:11.5px; padding:3px 7px" title="Reforma laboral (Ley 2466 de 2025)">19:00</button>
-                            <button type="button" class="btn btn-secondary" id="btnNoc20" style="font-size:11.5px; padding:3px 7px" title="Horario estándar">20:00</button>
+                        <label>Jornada nocturna (recargo +35%)</label>
+                        <div class="ro-static-field">
+                            <span>Desde las <strong>19:00</strong> hasta las 06:00</span>
+                            <span class="badge badge-ok" style="font-size:10.5px">Ley 2466</span>
                         </div>
-                        <span style="font-size:10.5px; color:var(--tx-muted)">Inicio legal del recargo nocturno</span>
+                        <span style="font-size:10.5px; color:var(--tx-muted)">Horario legal vigente en Colombia</span>
+                        <input type="hidden" id="noc" value="19">
                     </div>
                 </div>
 
@@ -1126,8 +1112,8 @@
                     </div>
                     <div id="panelGenLic" style="display:none">
                         <div style="color:var(--ok); font-weight:600; margin-bottom:8px">✓ Panel de Administrador Habilitado</div>
-                        <label for="adminInputDeviceId" style="font-size:11.5px">Pega el Código del dispositivo del compañero (TLM-XXXX-YYYY):</label>
-                        <input type="text" id="adminInputDeviceId" placeholder="TLM-XXXX-YYYY" style="font-family:monospace; text-transform:uppercase; margin-top:4px">
+                        <label for="adminInputDeviceId" style="font-size:11.5px">Pega el Código del dispositivo (los guiones se agregan solos):</label>
+                        <input type="text" id="adminInputDeviceId" placeholder="TLM-XXXX-YYYY" maxlength="13" style="font-family:monospace; text-transform:uppercase; margin-top:4px">
                         <div class="btn-row" style="margin-top:8px">
                             <button type="button" class="btn btn-primary" id="btnAdminGenerarClave" style="flex:1">Generar Clave de Activación 🔑</button>
                         </div>
@@ -1543,7 +1529,7 @@
                 <label for="inputClaveActivacion" style="font-size:12.5px; font-weight:600; display:block; margin-bottom:6px">
                     Ingresa tu clave de activación:
                 </label>
-                <input type="text" id="inputClaveActivacion" placeholder="ACT-XXXX-XXXX-XXXX"
+                <input type="text" id="inputClaveActivacion" placeholder="ACT-XXXX-XXXX-XXXX" maxlength="20"
                     style="width:100%; font-family:monospace; font-size:15px; font-weight:700; text-align:center; letter-spacing:1.5px; text-transform:uppercase; padding:10px; border-radius:8px">
                 <div id="msgErrorActivacion" style="color:var(--err); font-size:11.5px; margin-top:6px; display:none; text-align:center">
                     ⚠️ Clave incorrecta para este dispositivo. Verifica e intenta nuevamente.

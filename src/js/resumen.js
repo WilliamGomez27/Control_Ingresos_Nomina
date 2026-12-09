@@ -1,7 +1,7 @@
 import { SMMLV, MES, getTasaDominical, getTipos, EXT, REC, COLOR_BTN, claseBtn, BTN, CFG_DEF, MAX_PESOS } from "./config.js";
 import { state, LS, $ } from "./state.js";
-import { decimalAHrsMins, cop, fmtPct, monto, hrs, rd, p2, ym, mover, prev, sig, esPagoMensual, etiqPago, getRangoNatural, etiq, fecha, K, esc, num, mostrarToast, pedirConfirmacion } from "./utils.js";
-import { divisorActual, obtenerDiasEnRango, totRango, ev, obtenerRegistroPago, devengo, liquidar } from "./calculos.js";
+import { decimalAHrsMins, cop, fmtPct, monto, hrs, rd, p2, ym, mover, prev, sig, esPagoMensual, etiqPago, getRangoNatural, etiq, K, esc, num, mostrarToast, pedirConfirmacion } from "./utils.js";
+import { divisorActual, obtenerDiasEnRango, totRango, ev, obtenerRegistroPago, liquidar } from "./calculos.js";
 import { sanearDed, sanearCfg, periodoVacio, guardar, horasAct } from "./datos.js";
 import { pintarPrestaciones } from "./prestaciones.js";
 import { aplicarFiltroTurnos, pintarGrid, jornadas, checkHolidayBadge, updateLivePreview } from "./calendario.js";
@@ -9,6 +9,15 @@ import { aplicarFiltroTurnos, pintarGrid, jornadas, checkHolidayBadge, updateLiv
 // =============================================================
 // RESUMEN, DETALLES / HORAS EXTRA, HISTORIAL Y AJUSTES
 // =============================================================
+
+export function actualizarBadgeResumenCorte() {
+    if (!$("badgeResumenCorte")) return;
+    const frec = state.S.cfg.frecuenciaPago === "mensual" ? "Mensual" : "Quincenal";
+    const modo = state.S.cfg.modoCorte === "actual"
+        ? "Corriente"
+        : (state.S.cfg.modoCorte === "personalizada" ? "Personalizado" : "Vencida");
+    $("badgeResumenCorte").textContent = `${frec} · ${modo}`;
+}
 
 export function lin(a, v) {
     return a.length
@@ -43,6 +52,7 @@ export function pintar() {
     if ($("badgeDominicalAuto")) {
         $("badgeDominicalAuto").textContent = `Recargo Dom: ${domPct}% (${state.M.slice(0, 4)})`;
     }
+    actualizarBadgeResumenCorte();
     if ($("infoDominicalAuto")) {
         $("infoDominicalAuto").innerHTML = `ℹ️ <strong>Recargo dominical y festivo para este período (${esc(etiq(state.M, state.Q))}):</strong> Autodetectado al <strong>${domPct}%</strong> según la gradualidad de la Ley 2466 de 2025 (Reforma Laboral).`;
     }
@@ -61,13 +71,18 @@ export function pintar() {
     $("bar-ded").style.width = pct(R.ded);
 
     // Botones de métricas
+    const nTurnosCorte = R.aj ? R.aj.nTurnos : 0;
+    const nNovCorte = R.aj ? (R.aj.nDescansos + R.aj.nAusencias + R.aj.nIncapacidades) : 0;
+    const txtTurnos = nTurnosCorte > 0
+        ? `${nTurnosCorte} turno${nTurnosCorte === 1 ? "" : "s"}${nNovCorte ? ` (+${nNovCorte} nov.)` : ""}`
+        : (nNovCorte > 0 ? `${nNovCorte} novedad${nNovCorte === 1 ? "" : "es"}` : "Cargar malla ↗");
     const v = {
         base: cop(R.salAjustado),
         extra: cop(R.e.ex),
         recargo: cop(R.e.rc),
         aux: cop(R.ax),
         ded: cop(-R.ded),
-        hist: "Ver histórico"
+        turnos: txtTurnos
     };
 
     BTN.forEach(b => {
@@ -121,7 +136,7 @@ export function pintar() {
             + lin(R.e.de, "No hay horas extra registradas en este corte.");
     } else if (state.sel === "recargo") {
         t = "Recargos liquidados";
-        const nocHora = state.S.cfg.noc > 0 ? state.S.cfg.noc : 20;
+        const nocHora = state.S.cfg.noc > 0 ? state.S.cfg.noc : 19;
         const nocStr = p2(Math.floor(nocHora)) + ":" + p2(Math.round((nocHora % 1) * 60));
         const domTasa = Math.round(getTasaDominical(state.M) * 100);
         const modo = (state.S.cfg && state.S.cfg.modoCorte) || "vencida";
@@ -200,7 +215,7 @@ export function pintar() {
     pintarRecargos();
 }
 
-// Recargos acumulados (solo lectura) de la quincena seleccionada en la pestaña Detalles
+// Recargos y horas extra acumulados (solo lectura) del corte seleccionado en Historial
 export function pintarRecargos() {
     const mTarget = state.M_det ? state.M_det : state.M;
     const qTarget = state.Q_det ? state.Q_det : state.Q;
@@ -210,14 +225,35 @@ export function pintarRecargos() {
     const hq = totRango(rango.fIni, rango.fFin, r.h || {});
     const eq = ev(state.S.cfg.sal, hq, mTarget);
     const tiposM = getTipos(mTarget);
-    const recM = tiposM.filter(t => !t[3]);
-    recM.forEach(t => {
-        const n = hq[t[0]] || 0;
-        if ($("h_" + t[0])) $("h_" + t[0]).value = rd(n) + " h";
-        if ($("v_" + t[0])) $("v_" + t[0]).textContent = cop(n * eq.vh * t[2]);
-        const lbl = $("lbl_" + t[0]);
-        if (lbl) lbl.textContent = t[1];
-    });
+
+    const cont = $("recAuto");
+    if (cont) {
+        cont.innerHTML = "";
+        const activos = tiposM.filter(t => (hq[t[0]] || 0) > 0);
+        if (!activos.length) {
+            cont.innerHTML = '<div class="ro-rec-empty">Sin recargos ni horas extra en este corte. Se calculan automáticamente desde Turnos.</div>';
+        } else {
+            activos.forEach(t => {
+                const n = hq[t[0]] || 0;
+                const mult = t[3] ? (1 + t[2]) : t[2];
+                const val = n * eq.vh * mult;
+                const card = document.createElement("div");
+                card.className = "ro-rec-item" + (t[3] ? " is-extra" : "");
+                card.innerHTML = `
+                  <div class="ro-rec-top">
+                    <span class="ro-rec-lbl">${esc(t[1])}</span>
+                    <span class="ro-rec-tag">${t[3] ? "Extra" : "Recargo"}</span>
+                  </div>
+                  <div class="ro-rec-bottom">
+                    <strong class="ro-rec-hrs">${rd(n)} h</strong>
+                    <span class="ro-rec-val">${cop(val)}</span>
+                  </div>
+                `;
+                cont.appendChild(card);
+            });
+        }
+    }
+
     if ($("qToggleDetalles")) $("qToggleDetalles").style.display = mensual ? "none" : "grid";
     if ($("pillMensualDetalles")) $("pillMensualDetalles").style.display = mensual ? "flex" : "none";
     if ($("recPeriodo")) $("recPeriodo").textContent = rango.textoCorte;
@@ -227,9 +263,7 @@ export function pintarRecargos() {
         ? "Según corte personalizado"
         : (modoCorte === "actual" ? etiqPago(mTarget, qTarget) : etiqPago(sgH[0], sgH[1]));
     if ($("recCobro")) $("recCobro").textContent = etqCobro;
-    if ($("recTotal")) $("recTotal").textContent = cop(eq.rc);
-    if ($("horasPeriodo")) $("horasPeriodo").textContent = rango.textoCorte;
-    if ($("horasCobro")) $("horasCobro").textContent = etqCobro;
+    if ($("recTotal")) $("recTotal").textContent = cop(eq.ex + eq.rc);
     if ($("btnImprimirDetalles")) {
         $("btnImprimirDetalles").textContent = `🖨️ Imprimir Desprendible (${rango.textoCorte})`;
     }
@@ -240,6 +274,8 @@ export function historial() {
     if (!c) return;
     const ks = Object.keys(state.S.q).sort().reverse();
     c.innerHTML = "";
+    const hc = $("histCount");
+    if (hc) hc.textContent = ks.length ? `${ks.length} ${ks.length === 1 ? "período" : "períodos"}` : "Sin registros";
 
     if (!ks.length) {
         c.innerHTML = '<div style="color:var(--tx-muted); font-size:13px; text-align:center; padding:18px 0">Aún no registras ningún período.</div>';
@@ -249,8 +285,8 @@ export function historial() {
     ks.forEach(k => {
         const m = k.slice(0, 7);
         const q = +k.slice(8);
-        const rango = getRangoCorte(m, q);
-        const dev = devengo(m, q);
+        const liq = liquidar(m, q);
+        const rango = liq.rango;
         const diasNum = obtenerDiasEnRango(rango.fIni, rango.fFin).length;
 
         const f = document.createElement("div");
@@ -268,7 +304,7 @@ export function historial() {
               ${badgePeriodo}
             </div>
             <div class="jornada-hours">
-              Corte del ${rango.textoCorte} · Extras/Recargos: <strong>${cop(dev.e.ex + dev.e.rc)}</strong> (${diasNum} turnos)
+              Neto: <strong style="color:var(--ok)">${cop(liq.neto)}</strong> · Extras/Rec.: <strong>${cop(liq.e.ex + liq.e.rc)}</strong> · ${rango.textoCorte} (${diasNum} ${diasNum === 1 ? "día" : "días"})
             </div>
           </div>
           <div style="display:flex; align-items:center; gap:4px">
@@ -333,13 +369,9 @@ export function cargar() {
     $("mes").value = state.M;
 
     const tiposM = getTipos(state.M);
-    const extM = tiposM.filter(t => t[3]);
-    extM.forEach(t => {
-        $("h_" + t[0]).value = (r.h && r.h[t[0]]) || 0;
-        const lbl = $("lbl_" + t[0]);
-        if (lbl) lbl.textContent = t[1];
-    });
-    tiposM.filter(t => !t[3]).forEach(t => {
+    tiposM.forEach(t => {
+        const el = $("h_" + t[0]);
+        if (el && t[3]) el.value = (r.h && r.h[t[0]]) || 0;
         const lbl = $("lbl_" + t[0]);
         if (lbl) lbl.textContent = t[1];
     });
@@ -381,11 +413,6 @@ export function cargar() {
     state.periodoHoras = K(state.M, state.Q);
     state.horasSucias = false;
     estadoHoras("", "");
-
-    const modoCorte = (state.S.cfg && state.S.cfg.modoCorte) || "vencida";
-    const sgH = sig(state.M, state.Q);
-    $("horasPeriodo").textContent = etiq(state.M, state.Q);
-    $("horasCobro").textContent = modoCorte === "actual" ? fecha(state.M, state.Q) : fecha(sgH[0], sgH[1]);
 
     pintar();
     historial();
@@ -436,7 +463,7 @@ export function marcarHorasSucias() {
 
 export function confirmarHoras(ok) {
     const h = horasAct();
-    EXT.forEach(t => { $("h_" + t[0]).value = h[t[0]] || 0; });
+    EXT.forEach(t => { if ($("h_" + t[0])) $("h_" + t[0]).value = h[t[0]] || 0; });
     state.horasSucias = false;
     if (!ok) { estadoHoras("err", "⚠ No se pudo guardar en este navegador."); return; }
     const det = EXT.filter(t => h[t[0]] > 0).map(t => t[1] + " " + rd(h[t[0]]) + " h").join(", ");
@@ -533,8 +560,8 @@ export function cambio() {
         turno: turnoVal,
         desc: $("desc") ? Math.round(Number($("desc").value) || 0) : state.S.cfg.desc,
         diasSemana: $("diasSemana") ? Number($("diasSemana").value) || 5 : (state.S.cfg.diasSemana || 5),
-        noc: hrs($("noc").value),
-        div: $("divisorHoras").value,
+        noc: 19,
+        div: 210,
         frecuenciaPago: $("frecuenciaPago") ? $("frecuenciaPago").value : (state.S.cfg.frecuenciaPago || "quincenal"),
         festivoSinComp: $("chkFestivoSinComp") ? $("chkFestivoSinComp").checked : (state.S.cfg.festivoSinComp !== false),
         modoCorte: $("modoCorteHoras") ? $("modoCorteHoras").value : state.S.cfg.modoCorte,
@@ -684,8 +711,8 @@ export function aplicarCfgUI() {
     if ($("turno")) $("turno").value = state.S.cfg.turno;
     if ($("desc")) $("desc").value = state.S.cfg.desc !== undefined ? state.S.cfg.desc : 45;
     if ($("diasSemana")) $("diasSemana").value = String(state.S.cfg.diasSemana || 5);
-    $("noc").value = state.S.cfg.noc;
-    $("divisorHoras").value = String(state.S.cfg.div);
+    if ($("noc")) $("noc").value = "19";
+    if ($("divisorHoras")) $("divisorHoras").value = "210";
     if ($("frecuenciaPago")) $("frecuenciaPago").value = state.S.cfg.frecuenciaPago === "mensual" ? "mensual" : "quincenal";
     if ($("chkFestivoSinComp")) $("chkFestivoSinComp").checked = state.S.cfg.festivoSinComp !== false;
     const modo = state.S.cfg.modoCorte || "vencida";
@@ -698,6 +725,7 @@ export function aplicarCfgUI() {
     if ($("corte2Ini")) $("corte2Ini").value = state.S.cfg.corte2Ini !== undefined ? state.S.cfg.corte2Ini : 10;
     if ($("corte2Fin")) $("corte2Fin").value = state.S.cfg.corte2Fin !== undefined ? state.S.cfg.corte2Fin : 23;
     actualizarResumenJornadaAjustes();
+    actualizarBadgeResumenCorte();
 }
 
 export function guardarTodo() {
@@ -720,7 +748,7 @@ export function initResumenUI() {
         btn.onclick = () => activarTab(btn.dataset.view);
     });
 
-    document.querySelectorAll("#salario, #fechaIngreso, #bono, #turno, #turnoHoras, #turnoMins, #desc, #diasSemana, #noc").forEach(i => {
+    document.querySelectorAll("#salario, #fechaIngreso, #bono, #turno, #turnoHoras, #turnoMins, #desc, #diasSemana").forEach(i => {
         i.addEventListener("input", cambio);
         i.addEventListener("change", cambio);
     });
@@ -756,14 +784,7 @@ export function initResumenUI() {
         };
     }
 
-    if ($("horas")) {
-        $("horas").addEventListener("input", marcarHorasSucias);
-        $("horas").addEventListener("keydown", e => {
-            if (e.key === "Enter") { e.preventDefault(); guardarHoras(); }
-        });
-    }
-    if ($("btnGuardarHoras")) $("btnGuardarHoras").addEventListener("click", guardarHoras);
-    if ($("divisorHoras")) $("divisorHoras").addEventListener("change", cambio);
+    // (Horas extra manuales retiradas: todo se liquida automáticamente desde Turnos)
 
     if ($("btnToggleDedResumen")) $("btnToggleDedResumen").addEventListener("click", () => togglePanelDedResumen());
     if ($("btnCerrarDedResumen")) $("btnCerrarDedResumen").addEventListener("click", () => togglePanelDedResumen(false));
@@ -965,6 +986,5 @@ export function initResumenUI() {
     if ($("q1")) $("q1").onclick = () => { state.Q = 1; LS.setItem("ultimo_Q", "1"); cargar(); };
     if ($("q2")) $("q2").onclick = () => { state.Q = 2; LS.setItem("ultimo_Q", "2"); cargar(); };
 
-    if ($("btnNoc19")) $("btnNoc19").onclick = () => { $("noc").value = 19; cambio(); };
-    if ($("btnNoc20")) $("btnNoc20").onclick = () => { $("noc").value = 20; cambio(); };
+    // Jornada nocturna fijada legalmente desde las 19:00 (Ley 2466 de 2025)
 }

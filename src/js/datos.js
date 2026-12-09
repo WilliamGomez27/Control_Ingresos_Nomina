@@ -1,4 +1,4 @@
-import { CFG_DEF, TIPOS, EXT, DIVISORES, MAX_PESOS, MAX_HORAS, RX_HORA, RX_CLAVE, VER } from "./config.js";
+import { CFG_DEF, TIPOS, EXT, MAX_PESOS, MAX_HORAS, RX_HORA, RX_CLAVE, VER } from "./config.js";
 import { state, LS, $, uiHooks } from "./state.js";
 import { num, fechaValida, clave, K, mostrarToast } from "./utils.js";
 
@@ -36,8 +36,8 @@ export function sanearCfg(c) {
         turno: num(c.turno, 1, 24, CFG_DEF.turno),
         desc: Math.round(num(c.desc, 0, 240, CFG_DEF.desc)),
         diasSemana: [5, 6].includes(Number(c.diasSemana)) ? Number(c.diasSemana) : (CFG_DEF.diasSemana || 5),
-        noc: num(c.noc, 18, 22, CFG_DEF.noc),
-        div: DIVISORES.includes(Number(c.div)) ? Number(c.div) : CFG_DEF.div,
+        noc: 19,
+        div: 210,
         frecuenciaPago: c.frecuenciaPago === "mensual" ? "mensual" : "quincenal",
         festivoSinComp: c.festivoSinComp !== false,
         modoCorte: modo,
@@ -165,12 +165,15 @@ export function guardar(silent = false) {
     }
 }
 
-// Solo las horas extra son manuales; los recargos se calculan desde los turnos
+// Preserva horas heredadas si existen registros previos en almacenamiento
 export function horasAct() {
     const h = {};
+    const targetM = (typeof document !== "undefined" && document.querySelector("#view-horas.active") && state.M_det) ? state.M_det : state.M;
+    const targetQ = (typeof document !== "undefined" && document.querySelector("#view-horas.active") && state.Q_det) ? state.Q_det : state.Q;
+    const regH = (targetM && state.S.q && state.S.q[K(targetM, targetQ)] && state.S.q[K(targetM, targetQ)].h) || {};
     EXT.forEach(t => {
         const el = $("h_" + t[0]);
-        const n = num(el ? el.value : 0, 0, MAX_HORAS, 0);
+        const n = el ? num(el.value, 0, MAX_HORAS, 0) : num(regH[t[0]], 0, MAX_HORAS, 0);
         if (n > 0) h[t[0]] = n;
     });
     return h;

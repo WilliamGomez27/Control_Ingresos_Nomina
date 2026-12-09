@@ -1,6 +1,6 @@
 import { MES, RX_HORA } from "./config.js";
 import { state, LS, $, uiHooks } from "./state.js";
-import { p2, ym, esc, mostrarToast } from "./utils.js";
+import { p2, ym, K, esc, mostrarToast } from "./utils.js";
 import { esFestivoColombia } from "./festivos.js";
 import { guardar } from "./datos.js";
 import { obtenerDiaPorFecha, pintarGrid, jornadas } from "./calendario.js";
@@ -65,6 +65,9 @@ export function mallaAbrirModal(dispararSelector = false) {
         $("mallaOcrEstado").style.display = "none";
         $("mallaAvisoMes").style.display = "none";
         $("mallaPreviewDetails").style.display = "none";
+    } else if ($("mallaTablaBody") && $("mallaTablaBody").children.length) {
+        $("mallaTablaBody").querySelectorAll("tr").forEach(tr => mallaPintarEstadoFila(tr));
+        mallaActualizarContador();
     }
     $("modalMalla").classList.add("open");
     if (dispararSelector) {

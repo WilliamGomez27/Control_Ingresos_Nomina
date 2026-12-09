@@ -19,6 +19,46 @@ export function verificarDominio() {
     return DOMINIOS_AUTORIZADOS.some(d => host === d || host.endsWith("." + d));
 }
 
+export function formatearCodigoConGuiones(valor, { prefijo = "TLM", bloques = [4, 4], agregarPrefijoAuto = true, preservarPrefijoAlt = null, borrarAtras = false } = {}) {
+    const str = String(valor || "").toUpperCase();
+    const clean = str.replace(/[^A-Z0-9]/g, "");
+    if (!clean) return "";
+    if (preservarPrefijoAlt && clean.startsWith(preservarPrefijoAlt)) {
+        return str.replace(/[^A-Z0-9-]/g, "").slice(0, 24);
+    }
+    const maxCuerpo = bloques.reduce((a, b) => a + b, 0);
+    let body = "";
+    if (prefijo.startsWith(clean) && !clean.startsWith(prefijo)) {
+        return clean;
+    } else if (clean.startsWith(prefijo)) {
+        if (clean === prefijo) return borrarAtras ? prefijo : prefijo + "-";
+        body = clean.slice(prefijo.length, prefijo.length + maxCuerpo);
+    } else {
+        if (!agregarPrefijoAuto) return str.replace(/[^A-Z0-9-]/g, "").slice(0, 24);
+        body = clean.slice(0, maxCuerpo);
+    }
+    const partes = [prefijo];
+    let pos = 0;
+    for (let i = 0; i < bloques.length; i++) {
+        const seg = body.slice(pos, pos + bloques[i]);
+        pos += bloques[i];
+        if (!seg) break;
+        partes.push(seg);
+    }
+    let res = partes.join("-");
+    if (!borrarAtras && body.length > 0 && body.length < maxCuerpo) {
+        let sum = 0;
+        for (let i = 0; i < bloques.length - 1; i++) {
+            sum += bloques[i];
+            if (body.length === sum) {
+                res += "-";
+                break;
+            }
+        }
+    }
+    return res;
+}
+
 export function generarDeviceId() {
     try {
         let devId = LS.getItem("app_device_id");
@@ -168,6 +208,16 @@ export function initLicenciaUI() {
             }
         };
         if ($("inputClaveActivacion")) {
+            $("inputClaveActivacion").addEventListener("input", e => {
+                const del = Boolean(e && e.inputType && e.inputType.startsWith("delete"));
+                $("inputClaveActivacion").value = formatearCodigoConGuiones($("inputClaveActivacion").value, {
+                    prefijo: "ACT",
+                    bloques: [4, 4, 4],
+                    agregarPrefijoAuto: false,
+                    preservarPrefijoAlt: "WG",
+                    borrarAtras: del
+                });
+            });
             $("inputClaveActivacion").onkeydown = e => {
                 if (e.key === "Enter") $("btnValidarActivacion").click();
             };
@@ -201,9 +251,26 @@ export function initLicenciaUI() {
         }
     }
 
+    if ($("adminInputDeviceId")) {
+        $("adminInputDeviceId").addEventListener("input", e => {
+            const del = Boolean(e && e.inputType && e.inputType.startsWith("delete"));
+            $("adminInputDeviceId").value = formatearCodigoConGuiones($("adminInputDeviceId").value, {
+                prefijo: "TLM",
+                bloques: [4, 4],
+                agregarPrefijoAuto: true,
+                borrarAtras: del
+            });
+        });
+        $("adminInputDeviceId").onkeydown = e => {
+            if (e.key === "Enter" && $("btnAdminGenerarClave")) $("btnAdminGenerarClave").click();
+        };
+    }
+
     if ($("btnAdminGenerarClave")) {
         $("btnAdminGenerarClave").onclick = () => {
-            const devId = $("adminInputDeviceId") ? $("adminInputDeviceId").value.trim().toUpperCase() : "";
+            const rawId = $("adminInputDeviceId") ? $("adminInputDeviceId").value : "";
+            const devId = formatearCodigoConGuiones(rawId, { prefijo: "TLM", bloques: [4, 4], agregarPrefijoAuto: true, borrarAtras: false });
+            if ($("adminInputDeviceId") && devId) $("adminInputDeviceId").value = devId;
             if (!/^TLM-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(devId)) {
                 mostrarToast("⚠️ Formato de ID inválido. Debe ser TLM-XXXX-YYYY");
                 return;

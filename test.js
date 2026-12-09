@@ -20,19 +20,23 @@
 const fs = require('fs');
 const path = require('path');
 
-function createMockElement() {
-    return {
+const mockEls = new Map();
+function createMockElement(id = '') {
+    if (id && mockEls.has(id)) return mockEls.get(id);
+    const el = {
+        id,
         value: '1600000',
         textContent: '',
         innerHTML: '',
         style: {},
         dataset: {},
         options: [],
+        children: [],
         checked: false,
         className: '',
         classList: { add() { }, remove() { }, toggle() { }, contains() { return false; } },
         addEventListener() { },
-        appendChild() { },
+        appendChild(child) { this.children.push(child); return child; },
         insertBefore() { },
         setAttribute() { },
         getAttribute() { return null; },
@@ -41,6 +45,8 @@ function createMockElement() {
         scrollIntoView() { },
         focus() { }
     };
+    if (id) mockEls.set(id, el);
+    return el;
 }
 
 const mockStorage = {
@@ -65,13 +71,13 @@ function setupTestGlobals() {
     globalThis.self = globalThis.window;
     globalThis.localStorage = win.localStorage;
     globalThis.document = {
-        getElementById: () => createMockElement(),
+        getElementById: (id) => createMockElement(id),
         querySelector: () => createMockElement(),
         querySelectorAll: () => [],
         addEventListener: () => { },
         createElement: () => createMockElement(),
-        documentElement: createMockElement(),
-        body: createMockElement()
+        documentElement: createMockElement('__html'),
+        body: createMockElement('__body')
     };
     Object.defineProperty(globalThis, 'navigator', {
         value: {
@@ -90,7 +96,7 @@ function setupTestGlobals() {
 (async () => {
     setupTestGlobals();
 
-    let config, stateMod, utils, festivos, datos, calculos, prestaciones, calendario, licencia, malla;
+    let config, stateMod, utils, festivos, datos, calculos, prestaciones, calendario, resumen, licencia, malla;
     try {
         config = await import('./src/js/config.js');
         stateMod = await import('./src/js/state.js');
@@ -100,6 +106,7 @@ function setupTestGlobals() {
         calculos = await import('./src/js/calculos.js');
         prestaciones = await import('./src/js/prestaciones.js');
         calendario = await import('./src/js/calendario.js');
+        resumen = await import('./src/js/resumen.js');
         licencia = await import('./src/js/licencia.js');
         malla = await import('./src/js/malla.js');
     } catch (e) {
@@ -188,6 +195,11 @@ function setupTestGlobals() {
     assertAlmostEqual(tSabDom.h.rec_nocturno, 3.25, 'Sábado noche genera 3.25h de recargo nocturno ordinario (descontando 45 min descanso)');
     assertAlmostEqual(tSabDom.h.rec_noct_fest, 4.0, 'Domingo madrugada genera 4h de recargo nocturno dominical/festivo');
 
+    assertEqual(config.CFG_DEF.noc, 19, 'CFG_DEF fija inicio nocturno legal en 19:00 (Ley 2466)');
+    assertEqual(config.CFG_DEF.div, 210, 'CFG_DEF fija divisor legal en 210 (42h/sem)');
+    const tTarde19 = calculos.clasif({ f: '2026-10-06', e: '14:00', s: '23:09', tipo: 'turno' });
+    assertAlmostEqual(tTarde19.h.rec_nocturno, 4.15, 'Turno 14:00 a 23:09 genera 4.15h de recargo nocturno desde las 19:00');
+
     // -------------------------------------------------------------
     // SUITE 3: Fórmulas Salariales, Divisores y Fondo de Solidaridad
     // -------------------------------------------------------------
@@ -273,6 +285,9 @@ function setupTestGlobals() {
     assertEqual(cfgConFecha.fechaIngreso, '2026-08-01', 'sanearCfg preserva fechaIngreso válida');
     const cfgFechaInvalida = datos.sanearCfg({ fechaIngreso: '01/08/2026' });
     assertEqual(cfgFechaInvalida.fechaIngreso, '', 'sanearCfg neutraliza fechaIngreso con formato incorrecto');
+    const cfgLegacy = datos.sanearCfg({ noc: 20, div: 230 });
+    assertEqual(cfgLegacy.noc, 19, 'sanearCfg normaliza jornada nocturna previa a 19:00');
+    assertEqual(cfgLegacy.div, 210, 'sanearCfg normaliza divisor previo a 210');
 
     const dedSucia = datos.sanearDed({
         fondo: '50000',
@@ -432,6 +447,10 @@ function setupTestGlobals() {
     assert(!licencia.validarClaveActivacion('TLM-AAAA-BBBB', clave1), "La clave de un dispositivo NO funciona en un dispositivo diferente (protege la distribución)");
     assert(licencia.validarClaveActivacion('CUALQUIERA', 'WG-TALMA-2026-DEV'), "La Master Developer Key de William permite bypass administrativo");
     assert(licencia.estaLicenciaActiva(), "El entorno de pruebas reporta licencia activa");
+    assertEqual(licencia.formatearCodigoConGuiones('tlm94b27e1a', { prefijo: 'TLM', bloques: [4, 4] }), 'TLM-94B2-7E1A', 'formatearCodigoConGuiones inserta guiones automáticamente en códigos TLM');
+    assertEqual(licencia.formatearCodigoConGuiones('94b27e1a', { prefijo: 'TLM', bloques: [4, 4], agregarPrefijoAuto: true }), 'TLM-94B2-7E1A', 'formatearCodigoConGuiones antepone TLM- y guiones cuando se ingresan solo los 8 caracteres');
+    assertEqual(licencia.formatearCodigoConGuiones('TLM-94B2-', { prefijo: 'TLM', bloques: [4, 4], borrarAtras: true }), 'TLM-94B2', 'formatearCodigoConGuiones permite retroceder al borrar con Backspace');
+    assertEqual(licencia.formatearCodigoConGuiones('WG-TALMA-2026-DEV', { prefijo: 'ACT', bloques: [4, 4, 4], agregarPrefijoAuto: false, preservarPrefijoAlt: 'WG' }), 'WG-TALMA-2026-DEV', 'formatearCodigoConGuiones respeta Master Developer Key WG');
 
     // -------------------------------------------------------------
     // SUITE 11: CONSISTENCIA AL RECARGAR MALLA LABORAL TALMA
@@ -457,6 +476,68 @@ function setupTestGlobals() {
     assertEqual(malla.mallaClasificar('2026-12-04', malla.mallaHuella('turno', '14:00', '23:09')).estado, 'conflicto', 'Día previo sin huella que difiere de la malla pide revisión');
     assertEqual(malla.mallaClasificar('2026-12-06', malla.mallaHuella('turno', '06:00', '15:09')).estado, 'igual', 'Día con sinComp e igual horario no se sobrescribe');
     assertEqual(malla.mallaClasificar('2026-12-06', malla.mallaHuella('turno', '14:00', '23:09')).estado, 'conflicto', 'Día con sinComp no se actualiza silenciosamente si cambia la malla');
+
+    // Simulación real de guardar malla del mismo mes (btnConfirmarImportMalla) + render de historial/resumen
+    state.M_det = '2026-12';
+    state.Q_det = 1;
+    resumen.historial();
+    resumen.pintar();
+    assert(true, 'historial() y pintar() ejecutan sin errores con períodos y turnos cargados');
+    assert(createMockElement('recAuto').children.length >= 2, 'pintarRecargos() genera tarjetas de solo lectura en #recAuto para extras y recargos');
+    assert(createMockElement('recTotal').textContent !== '$0', 'pintarRecargos() calcula y muestra el total combinado en #recTotal');
+    assert(createMockElement('histCount').textContent.includes('período'), 'historial() actualiza el contador desplegable #histCount');
+    assert(createMockElement('hist').children.some(ch => String(ch.innerHTML || '').includes('Neto:')), 'historial() incluye el neto estimado en cada período guardado');
+    assert(config.BTN.some(b => b[0] === 'turnos'), 'Resumen reemplaza casilla redundante por acceso directo a Turnos del corte');
+    assert(createMockElement('badgeResumenCorte').textContent.includes('·'), 'Ajustes resume modalidad de pago y corte en #badgeResumenCorte');
+
+    calendario.cambiarTipoRegistro('turno');
+    assertEqual(createMockElement('jadd').style.display, 'none', 'Oculta botón Guardar Turno en modo turno (autoguardado)');
+    calendario.cambiarTipoRegistro('incapacidad');
+    assertEqual(createMockElement('jadd').style.display, '', 'Muestra botón guardar al seleccionar novedad (incapacidad)');
+    calendario.cambiarTipoRegistro('turno');
+    createMockElement('jf').value = '2026-12-05';
+    createMockElement('je').value = '14:00';
+    createMockElement('js').value = '23:09';
+    const guardadoAuto = calendario.guardarTurnoFormulario({ avanzarDia: false, conToast: false, guardarReciente: false });
+    assertEqual(guardadoAuto, true, 'guardarTurnoFormulario() guarda automáticamente el turno modificado');
+    assertEqual(createMockElement('jf').value, '2026-12-05', 'Guardado automático en línea conserva la fecha seleccionada para ajustes posteriores');
+
+    stateMod.uiHooks.pintar = resumen.pintar;
+    stateMod.uiHooks.historial = resumen.historial;
+    stateMod.uiHooks.cargarDetalles = resumen.cargarDetalles;
+
+    const crearFilaMalla = (fecha, tipo, e, s, nota, accion = null) => {
+        const selTipo = { value: tipo };
+        const inE = { value: e };
+        const inS = { value: s };
+        const inNota = { value: nota };
+        const selAcc = accion ? { value: accion } : null;
+        return {
+            dataset: { fecha },
+            querySelector: q => q === '.malla-sel-tipo' ? selTipo
+                : (q === '.malla-in-e' ? inE
+                    : (q === '.malla-in-s' ? inS
+                        : (q === '.malla-in-nota' ? inNota
+                            : (q === '.malla-sel-accion' ? selAcc : null))))
+        };
+    };
+
+    createMockElement('mallaMes').value = '2026-12';
+    createMockElement('mallaTablaBody').querySelectorAll = () => [
+        crearFilaMalla('2026-12-01', 'turno', '06:00', '15:09', 'DLDE'),
+        crearFilaMalla('2026-12-02', 'turno', '14:00', '23:09', 'ARAA'),
+        crearFilaMalla('2026-12-03', 'turno', '06:00', '15:09', 'DLDE')
+    ];
+    malla.initMallaUI();
+    createMockElement('btnConfirmarImportMalla').onclick();
+
+    const diasDic1 = (state.S.q['2026-12-1'] && state.S.q['2026-12-1'].dias) || [];
+    const d1 = diasDic1.find(x => x.f === '2026-12-01');
+    const d2 = diasDic1.find(x => x.f === '2026-12-02');
+    const d3 = diasDic1.find(x => x.f === '2026-12-03');
+    assert(Boolean(d1 && d1.prog && d1.e === '06:00'), 'btnConfirmarImportMalla guarda un día nuevo del mismo mes con su huella prog');
+    assertEqual(d2 && d2.e, '14:00', 'btnConfirmarImportMalla actualiza día sin ediciones del mismo mes');
+    assertEqual(d3 && d3.s, '17:09', 'btnConfirmarImportMalla conserva salida real modificada (extra) al recargar el mismo mes');
 
     // -------------------------------------------------------------
     // SUITE 12: INTEGRIDAD DEL COMPILADO ÚNICO VITE

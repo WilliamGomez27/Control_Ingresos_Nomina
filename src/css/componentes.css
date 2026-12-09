@@ -1303,3 +1303,101 @@ details.card[open]>summary::after {
     color: #00a3e0;
     box-shadow: 0 0 0 1px #00a3e0;
 }
+
+/* Cajas informativas fijas (Ajustes) y tarjetas de solo lectura (Historial) */
+.ro-static-field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--card-muted);
+    border: 1px solid var(--bd);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    font-size: 13px;
+    color: var(--tx);
+    font-weight: 500;
+}
+
+.ro-rec-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+@media (max-width: 500px) {
+    .ro-rec-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.ro-rec-item {
+    background: var(--card-muted);
+    border: 1px solid var(--bd);
+    border-left: 3px solid var(--primary);
+    border-radius: var(--radius-sm);
+    padding: 9px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.ro-rec-item.is-extra {
+    border-left-color: var(--ok);
+}
+
+.ro-rec-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+.ro-rec-lbl {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--tx-muted);
+    line-height: 1.25;
+}
+
+.ro-rec-tag {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--card);
+    border: 1px solid var(--bd);
+    color: var(--tx-muted);
+    white-space: nowrap;
+}
+
+.ro-rec-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.ro-rec-hrs {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--tx);
+}
+
+.ro-rec-val {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary-text);
+}
+
+.ro-rec-empty {
+    grid-column: 1 / -1;
+    background: var(--card-muted);
+    border: 1px dashed var(--bd);
+    border-radius: var(--radius-sm);
+    padding: 14px 12px;
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--tx-muted);
+}

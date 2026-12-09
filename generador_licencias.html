@@ -84,6 +84,13 @@
             margin-bottom: 6px;
         }
 
+        .hint {
+            font-size: 11px;
+            color: var(--tx-muted);
+            margin-top: 6px;
+            text-align: center;
+        }
+
         input {
             width: 100%;
             background: var(--card-sub);
@@ -238,8 +245,9 @@
         </div>
 
         <div>
-            <label for="deviceId">Pega el Código de Dispositivo del trabajador:</label>
-            <input type="text" id="deviceId" placeholder="TLM-XXXX-YYYY" autofocus autocomplete="off" spellcheck="false">
+            <label for="deviceId">Pega o escribe el Código de Dispositivo:</label>
+            <input type="text" id="deviceId" placeholder="TLM-XXXX-YYYY" maxlength="13" autofocus autocomplete="off" spellcheck="false">
+            <div class="hint">Puedes escribir solo los 8 caracteres finales (ej. <code>8492AX7K</code>); los guiones se agregan automáticamente.</div>
             <button type="button" class="btn-gen" id="btnGenerar">Generar Clave de Activación ⚡</button>
         </div>
 
@@ -286,16 +294,42 @@
         const btnWa = document.getElementById("btnWhatsApp");
         const toast = document.getElementById("toast");
 
+        function formatearCodigoDispositivo(valor, borrarAtras = false) {
+            const clean = String(valor || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+            if (!clean) return "";
+            let body = "";
+            if ("TLM".startsWith(clean) && !clean.startsWith("TLM")) {
+                return clean;
+            } else if (clean.startsWith("TLM")) {
+                if (clean === "TLM") return borrarAtras ? "TLM" : "TLM-";
+                body = clean.slice(3, 11);
+            } else {
+                body = clean.slice(0, 8);
+            }
+            const b1 = body.slice(0, 4);
+            const b2 = body.slice(4, 8);
+            let res = "TLM-" + b1;
+            if (b2) res += "-" + b2;
+            else if (b1.length === 4 && !borrarAtras) res += "-";
+            return res;
+        }
+
         function showToast(msg) {
             toast.textContent = msg;
             toast.style.display = "block";
             setTimeout(() => { toast.style.display = "none"; }, 2400);
         }
 
+        input.addEventListener("input", e => {
+            const del = Boolean(e && e.inputType && e.inputType.startsWith("delete"));
+            input.value = formatearCodigoDispositivo(input.value, del);
+        });
+
         function procesar() {
-            const val = input.value.trim().toUpperCase();
-            if (!val) {
-                alert("Por favor ingresa o pega el código de dispositivo (Ej: TLM-8492-AX7K)");
+            const val = formatearCodigoDispositivo(input.value, false);
+            input.value = val;
+            if (!/^TLM-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(val)) {
+                showToast("⚠️ Completa el código (formato TLM-XXXX-YYYY)");
                 input.focus();
                 return;
             }

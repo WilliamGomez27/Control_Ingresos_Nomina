@@ -243,7 +243,7 @@ export function clasif(d) {
     if (b <= a) b += 1440; // cruce de medianoche
 
     const minsMap = {};
-    const NS = Math.round((state.S.cfg.noc > 0 ? state.S.cfg.noc : 20) * 60);
+    const NS = Math.round((state.S.cfg.noc > 0 ? state.S.cfg.noc : 19) * 60);
     const TM = Math.round((state.S.cfg.turno > 0 ? state.S.cfg.turno : 9.15) * 60);
     let n = 0, odMins = 0;
 

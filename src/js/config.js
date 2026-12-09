@@ -71,7 +71,7 @@ export const BTN = [
     ["recargo", "Recargos"],
     ["aux", "Auxilio transporte"],
     ["ded", "Deducciones"],
-    ["hist", "Historial"]
+    ["turnos", "Turnos del corte"]
 ];
 
 export const CFG_DEF = {
@@ -80,7 +80,7 @@ export const CFG_DEF = {
     turno: 9.15, // Duración del turno ordinario (horas decimales, ej. 9.15 = 9h 09m, 8 = 8h)
     desc: 45, // Break descontado en minutos (ej. 45, 60, 30, 0)
     diasSemana: 5, // Días de turno por semana (5 o 6 días)
-    noc: 20,
+    noc: 19,
     div: 210,
     frecuenciaPago: "quincenal",
     festivoSinComp: true,
@@ -97,7 +97,7 @@ export const CFG_DEF = {
 export const RX_FECHA = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 export const RX_HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
 export const RX_CLAVE = /^\d{4}-(0[1-9]|1[0-2])-[12]$/;
-export const DIVISORES = [210, 220, 230, 240];
+export const DIVISORES = [210];
 export const MAX_PESOS = 1e9;
 export const MAX_HORAS = 400;
 export const MAX_RESPALDO = 5 * 1024 * 1024; // 5 MB

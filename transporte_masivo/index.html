@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transporte Masivo Pro | Control de Turnos & Nómina SITP</title>
+    <meta name="description"
+        content="Sistema de control de turnos partidos, tablas de servicio, bolsa de horas 42h y liquidación de recargos para conductores de transporte masivo en Colombia.">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚍</text></svg>">
+</head>
+
+<body>
+
+    <div class="app-container">
+        <!-- HEADER PRINCIPAL -->
+        <header class="app-header">
+            <div class="brand-wrapper">
+                <div class="brand-logo-icon" aria-hidden="true">🚍</div>
+                <div class="brand-info">
+                    <h1 id="app-main-title">TRANSPORTE MASIVO PRO</h1>
+                    <div class="tagline">
+                        <span>SITP & TransMilenio</span>
+                        <span class="badge-ley" id="badge-ley-info">Ley 2101 (42h)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <!-- Selector de Período Quincenal / Mensual -->
+                <div class="periodo-selector-box">
+                    <button type="button" class="btn-nav-periodo" id="btn-periodo-prev" title="Período anterior"
+                        aria-label="Período anterior">◀</button>
+                    <div class="periodo-texto-label" id="periodo-actual-display">Octubre 2026 - Q2</div>
+                    <button type="button" class="btn-nav-periodo" id="btn-periodo-next" title="Período siguiente"
+                        aria-label="Período siguiente">▶</button>
+                    <button type="button" class="toggle-quincena-btn" id="btn-toggle-quincena"
+                        title="Cambiar Quincena">Q2</button>
+                </div>
+
+                <!-- Botón Desplegable Info & Soporte (William Gómez) -->
+                <div class="info-soporte-wrapper">
+                    <button type="button" class="btn-info-soporte" id="btn-info-soporte"
+                        title="Información del desarrollador y soporte técnico" aria-expanded="false">
+                        <span>💬</span> Info &amp; Soporte
+                    </button>
+                    <div class="info-soporte-popover" id="popover-info-soporte" role="dialog"
+                        aria-label="Información y soporte técnico">
+                        <div class="info-soporte-header">
+                            <div class="info-soporte-avatar">👨‍💻</div>
+                            <div>
+                                <div class="info-soporte-titulo">William Gómez</div>
+                                <div class="info-soporte-sub">Desarrollador Oficial</div>
+                            </div>
+                        </div>
+                        <div class="info-soporte-item">
+                            <span class="label">Desarrollo:</span>
+                            <span class="val">William Gómez (@WilliamGomez27)</span>
+                        </div>
+                        <div class="info-soporte-item">
+                            <span class="label">Dudas y Comentarios:</span>
+                            <a href="mailto:soportewilligomez@gmail.com" class="info-soporte-link">
+                                ✉️ soportewilligomez@gmail.com
+                            </a>
+                        </div>
+                        <div class="info-soporte-item">
+                            <span class="label">WhatsApp Directo:</span>
+                            <a href="https://wa.me/573123909700?text=Hola%20William,%20tengo%20dudas%20o%20comentarios%20sobre%20la%20aplicaci%C3%B3n%20de%20Control%20de%20Ingresos"
+                                target="_blank" rel="noopener" class="info-soporte-link whatsapp">
+                                💬 +57 312 390 9700
+                            </a>
+                        </div>
+                        <hr class="info-soporte-divider">
+                        <div class="info-soporte-item">
+                            <span class="label">🚀 Próximos Cambios / Roadmap:</span>
+                            <ul class="info-soporte-roadmap">
+                                <li>✨ Sincronización en la nube opcional y backup rápido</li>
+                                <li>🚌 Base ampliada de tablas por patio y operadora</li>
+                                <li>📊 Exportación de planilla quincenal con firma digital</li>
+                                <li>⚠️ Alertas preventivas de exceso de jornada diaria</li>
+                            </ul>
+                        </div>
+                        <div class="info-soporte-footer">
+                            Control de Ingresos · Creado para conductores de Colombia
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- NAVEGACIÓN DE PESTAÑAS (ESCRITORIO) -->
+        <nav class="main-nav" aria-label="Navegación de vistas">
+            <button type="button" class="nav-tab-btn active" data-view="dashboard" id="tab-btn-dashboard">
+                <span>📊</span> Dashboard & Bolsa 42h
+            </button>
+            <button type="button" class="nav-tab-btn" data-view="turnos" id="tab-btn-turnos">
+                <span>⏱️</span> Registro de Turnos
+                <span class="tab-badge" id="tab-badge-turnos-hoy">Hoy</span>
+            </button>
+            <button type="button" class="nav-tab-btn" data-view="tablas" id="tab-btn-tablas">
+                <span>📋</span> Catálogo de Tablas
+            </button>
+            <button type="button" class="nav-tab-btn" data-view="liquidacion" id="tab-btn-liquidacion">
+                <span>📑</span> Detalle & Liquidación
+            </button>
+            <button type="button" class="nav-tab-btn" data-view="config" id="tab-btn-config">
+                <span>⚙️</span> Configuración
+            </button>
+        </nav>
+
+        <!-- =================================================================
+             VISTA 1: DASHBOARD & BOLSA SEMANAL 42H
+             ================================================================= -->
+        <main>
+            <section class="app-view active" id="view-dashboard" aria-labelledby="heading-dashboard">
+                <h2 id="heading-dashboard" class="visually-hidden" style="display:none;">Dashboard Operativo</h2>
+
+                <!-- Tacómetro y Balance de Bolsa 42h -->
+                <div class="bolsa-gauge-banner">
+                    <div class="gauge-header">
+                        <div class="gauge-title">
+                            <h2>⏱️ Bolsa Semanal de Horas (Ley 2101)</h2>
+                            <p id="bolsa-rango-semana-activa">Semana en curso: Lunes 26 Oct a Domingo 01 Nov</p>
+                        </div>
+                        <div class="gauge-status-badge status-al-dia" id="badge-estado-bolsa">
+                            Cumplimiento al día
+                        </div>
+                    </div>
+
+                    <div class="progress-bar-container" title="Progreso de horas semanales">
+                        <div class="progress-bar-fill" id="progress-bar-fill" style="width: 0%;"></div>
+                    </div>
+
+                    <div class="progress-stats-row">
+                        <span id="stat-horas-ejecutadas">0h 00m ejecutadas</span>
+                        <span id="stat-meta-semanal">Meta: 42h 00m</span>
+                        <span id="stat-balance-horas" style="color: var(--amber-light);">Faltan: 42h 00m</span>
+                    </div>
+                </div>
+
+                <!-- Tarjetas KPI Quincenales -->
+                <div class="kpi-grid">
+                    <div class="kpi-card cyan">
+                        <div class="kpi-label">
+                            <span>Horas Totales Quincena</span>
+                            <span>⏱️</span>
+                        </div>
+                        <div class="kpi-value" id="kpi-total-horas">0h 00m</div>
+                        <div class="kpi-subtext" id="kpi-subtext-turnos">0 turnos realizados</div>
+                    </div>
+
+                    <div class="kpi-card purple">
+                        <div class="kpi-label">
+                            <span>Recargo Nocturno (35%)</span>
+                            <span>🌙</span>
+                        </div>
+                        <div class="kpi-value" id="kpi-recargo-nocturno">0h 00m</div>
+                        <div class="kpi-subtext" id="kpi-subtext-rn-valor">$0 estimados</div>
+                    </div>
+
+                    <div class="kpi-card rose">
+                        <div class="kpi-label">
+                            <span>Dominicales / Festivos</span>
+                            <span>📅</span>
+                        </div>
+                        <div class="kpi-value" id="kpi-recargo-dominical">0h 00m</div>
+                        <div class="kpi-subtext" id="kpi-subtext-rf-valor">$0 estimados</div>
+                    </div>
+
+                    <div class="kpi-card emerald">
+                        <div class="kpi-label">
+                            <span>Estimado Nómina Quincenal</span>
+                            <span>💰</span>
+                        </div>
+                        <div class="kpi-value" id="kpi-estimado-cobro">$0</div>
+                        <div class="kpi-subtext">Básico + Recargos + Auxilio</div>
+                    </div>
+                </div>
+
+                <!-- Desglose por Semanas de la Quincena -->
+                <div class="card-section">
+                    <div class="section-header-title">
+                        <span>📅</span> Balance Semanal de la Quincena
+                    </div>
+                    <div class="section-subtitle">
+                        Seguimiento continuo de la jornada laboral semana a semana para detectar déficit o superávit de
+                        horas extras.
+                    </div>
+
+                    <div class="semanas-grid" id="contenedor-semanas-grid">
+                        <!-- Generado dinámicamente por app.js -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- =================================================================
+                 VISTA 2: REGISTRO DE TURNOS (FORMULARIO INTELIGENTE)
+                 ================================================================= -->
+            <section class="app-view" id="view-turnos" aria-labelledby="heading-turnos">
+                <h2 id="heading-turnos" class="visually-hidden" style="display:none;">Registro de Turnos</h2>
+
+                <div class="card-section">
+                    <div class="section-header-title">
+                        <span>⏱️</span> Registrar Turno de Conducción
+                    </div>
+                    <div class="section-subtitle">
+                        Ingresa tu jornada diaria. Puedes cargar una tabla predeterminada con un solo clic o digitar tus
+                        horarios manualmente.
+                    </div>
+
+                    <!-- Tarjeta de Agente Escáner de Programación (Foto / Captura / WhatsApp) -->
+                    <div class="scanner-dropzone-card" id="card-agente-escaner">
+                        <div class="scanner-header">
+                            <div class="scanner-title">
+                                <span>📸</span> Agente Inteligente de Lectura de Programación
+                                <span class="badge-ia-alta">110% Efectivo</span>
+                            </div>
+                            <div class="scanner-desc">
+                                Sube un pantallazo, toma una foto del rol en patio o pega el texto de WhatsApp para
+                                cargar tus turnos automáticamente.
+                            </div>
+                        </div>
+
+                        <div class="scanner-actions-grid">
+                            <!-- Opción 1: Tomar foto en vivo (Cámara de celular) -->
+                            <label class="btn-scanner-action camera" for="input-foto-camara">
+                                <span class="action-icon">📷</span>
+                                <div class="bta-text">
+                                    <strong>Tomar Foto</strong>
+                                    <small>Cámara en tiempo real</small>
+                                </div>
+                                <input type="file" id="input-foto-camara" accept="image/*" capture="environment"
+                                    style="display:none;">
+                            </label>
+
+                            <!-- Opción 2: Subir archivo o pantallazo -->
+                            <label class="btn-scanner-action file" for="input-archivo-programacion">
+                                <span class="action-icon">📁</span>
+                                <div class="bta-text">
+                                    <strong>Subir Captura</strong>
+                                    <small>Pantallazo o imagen</small>
+                                </div>
+                                <input type="file" id="input-archivo-programacion" accept="image/*"
+                                    style="display:none;">
+                            </label>
+
+                            <!-- Opción 3: Pegar texto de WhatsApp / Rol -->
+                            <button type="button" class="btn-scanner-action text" id="btn-abrir-modal-texto">
+                                <span class="action-icon">💬</span>
+                                <div class="bta-text">
+                                    <strong>Pegar Texto</strong>
+                                    <small>WhatsApp o rol de patio</small>
+                                </div>
+                            </button>
+                        </div>
+
+                        <!-- Zona Drag & Drop / Portapapeles -->
+                        <div class="scanner-paste-hint" id="dropzone-area">
+                            <span style="font-size: 1.2rem;">📋</span>
+                            <span>Puedes presionar <kbd>Ctrl + V</kbd> para pegar una captura copiada, o arrastrar la
+                                imagen aquí</span>
+                        </div>
+
+                        <!-- Indicador de procesamiento / OCR Spinner -->
+                        <div class="scanner-processing-status" id="scanner-processing-status" style="display: none;">
+                            <div class="scanner-spinner"></div>
+                            <div class="scanner-status-text">
+                                <strong id="scanner-status-title">Procesando imagen con Agente de Visión...</strong>
+                                <span id="scanner-status-sub">Analizando días, horarios, tablas y descansos</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Carrusel de Tablas Rápidas (1 Toque) -->
+                    <div class="tablas-rapidas-container">
+                        <div class="tablas-rapidas-title">
+                            <span>⚡</span> Tablas Frecuentes / 1 Toque:
+                        </div>
+                        <div class="tablas-scroll-row" id="contenedor-tablas-rapidas">
+                            <!-- Inyectado dinámicamente por tablas.js y app.js -->
+                        </div>
+                    </div>
+
+                    <!-- Formulario de Entrada -->
+                    <form id="form-registro-turno" onsubmit="return false;">
+                        <div class="form-row-grid">
+                            <div class="form-group" style="grid-column: span 2;">
+                                <label for="input-fecha-turno">
+                                    <span>Fecha del Turno</span>
+                                    <span id="label-info-festivo"
+                                        style="color: var(--amber-light); font-size: 0.8rem; font-weight:700;"></span>
+                                </label>
+                                <div style="display:flex; gap:8px; align-items:center;">
+                                    <button type="button" class="btn-nav-periodo" id="btn-dia-prev"
+                                        title="Día anterior">◀</button>
+                                    <input type="date" id="input-fecha-turno" class="form-control" style="flex:1;"
+                                        required>
+                                    <button type="button" class="btn-nav-periodo" id="btn-dia-next"
+                                        title="Día siguiente">▶</button>
+                                    <button type="button" class="toggle-quincena-btn" id="btn-fijar-hoy"
+                                        title="Fijar en fecha de hoy (26 Oct)">📅 Hoy (26 Oct)</button>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="select-tipo-dia">Tipo de Jornada / Novedad</label>
+                                <select id="select-tipo-dia" class="form-control">
+                                    <option value="turno">Turno Operativo de Conducción</option>
+                                    <option value="descanso">Día de Descanso Programado</option>
+                                    <option value="incapacidad">Incapacidad Médica</option>
+                                    <option value="vacaciones">Vacaciones</option>
+                                    <option value="permiso">Permiso Remunerado / No Remunerado</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group" id="grupo-codigo-bus">
+                                <label for="input-codigo-bus">Móvil / Padrón Asignado</label>
+                                <input type="text" id="input-codigo-bus" class="form-control"
+                                    placeholder="Ej: Z10-4052 o P-24">
+                            </div>
+
+                            <div class="form-group" id="grupo-tabla-id">
+                                <label for="select-tabla-asociada">Tabla de Servicio</label>
+                                <select id="select-tabla-asociada" class="form-control">
+                                    <option value="">-- Sin tabla asignada / Manual --</option>
+                                    <!-- Inyectado dinámicamente -->
+                                </select>
+                                <div id="contenedor-variantes-select" style="display: none; margin-top: 8px;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Selector Modalidad (Solo si es tipo Turno) -->
+                        <div id="seccion-detalles-turno">
+                            <div class="modalidad-switch-group">
+                                <button type="button" class="btn-modalidad-toggle" id="btn-modalidad-continuo"
+                                    data-modalidad="continuo">
+                                    <span>🔄</span> Turno Continuo (1 Bloque)
+                                </button>
+                                <button type="button" class="btn-modalidad-toggle active" id="btn-modalidad-partido"
+                                    data-modalidad="partido">
+                                    <span>⚡</span> Turno Partido / Pico y Valle (2 Bloques)
+                                </button>
+                            </div>
+
+                            <!-- Contenedor de Bloques -->
+                            <div class="bloques-container">
+                                <!-- BLOQUE 1 (Mañana) -->
+                                <div class="bloque-card" id="card-bloque-1">
+                                    <div class="bloque-card-header">
+                                        <h4><span>🌅</span> Bloque 1 (Pico Mañana)</h4>
+                                        <span id="badge-duracion-b1"
+                                            style="font-size: 0.8rem; color: var(--cyan-accent); font-family: var(--font-mono);">0h
+                                            00m</span>
+                                    </div>
+                                    <div class="bloque-horas-grid">
+                                        <div class="form-group">
+                                            <label for="b1-entrada">Hora Salida Ruta</label>
+                                            <input type="time" id="b1-entrada" class="form-control" value="04:30">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="b1-salida">Hora Llegada Patio</label>
+                                            <input type="time" id="b1-salida" class="form-control" value="09:30">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="b1-alistamiento"
+                                                title="Inspección preoperacional antes de salir de patio">Alistamiento
+                                                (min)</label>
+                                            <input type="number" id="b1-alistamiento" class="form-control" value="15"
+                                                min="0" max="60">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="b1-entrega"
+                                                title="Tiempo de parqueo y entrega de bitácora">Entrega (min)</label>
+                                            <input type="number" id="b1-entrega" class="form-control" value="15" min="0"
+                                                max="60">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="b1-patio">Patio / Cabecera</label>
+                                            <input type="text" id="b1-patio" class="form-control"
+                                                placeholder="Ej: Patio Américas">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- SEPARADOR DE VALLE (TIEMPO INTERMEDIO) -->
+                                <div class="valle-intermedio-indicator" id="indicador-tiempo-valle">
+                                    <span>☕ Tiempo de Valle (Descanso Intermedio):</span>
+                                    <span class="valle-tiempo-badge" id="valle-horas-display">5h 00m</span>
+                                    <span style="font-size: 0.78rem; color: var(--text-muted);">(No computable para
+                                        conducción)</span>
+                                </div>
+
+                                <!-- BLOQUE 2 (Tarde/Noche) -->
+                                <div class="bloque-card" id="card-bloque-2">
+                                    <div class="bloque-card-header">
+                                        <h4><span>🌆</span> Bloque 2 (Pico Tarde)</h4>
+                                        <span id="badge-duracion-b2"
+                                            style="font-size: 0.8rem; color: var(--cyan-accent); font-family: var(--font-mono);">0h
+                                            00m</span>
+                                    </div>
+                                    <div class="bloque-horas-grid">
+                                        <div class="form-group">
+                                            <label for="b2-entrada">Hora Salida Ruta</label>
+                                            <input type="time" id="b2-entrada" class="form-control" value="14:30">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="b2-salida">Hora Llegada Patio</label>
+                                            <input type="time" id="b2-salida" class="form-control" value="19:45">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="b2-alistamiento">Alistamiento (min)</label>
+                                            <input type="number" id="b2-alistamiento" class="form-control" value="10"
+                                                min="0" max="60">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="b2-entrega">Entrega (min)</label>
+                                            <input type="number" id="b2-entrega" class="form-control" value="15" min="0"
+                                                max="60">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="b2-patio">Patio / Cabecera</label>
+                                            <input type="text" id="b2-patio" class="form-control"
+                                                placeholder="Ej: Patio Américas">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Notas Operativas -->
+                            <div class="form-group" style="margin-top: 16px;">
+                                <label for="input-notas-bitacora">Novedades Operativas / Observaciones</label>
+                                <input type="text" id="input-notas-bitacora" class="form-control"
+                                    placeholder="Ej: Trancón en NQS, relevo con retraso, desvío de ruta">
+                            </div>
+
+                            <!-- Live Preview del Turno -->
+                            <div class="turno-live-preview">
+                                <div class="preview-metric">
+                                    <span class="preview-metric-label">Tiempo Efectivo Total</span>
+                                    <span class="preview-metric-val" id="preview-total-horas">0h 00m</span>
+                                </div>
+                                <div class="preview-metric">
+                                    <span class="preview-metric-label">Recargo Nocturno (35%)</span>
+                                    <span class="preview-metric-val" id="preview-rn-horas"
+                                        style="color: var(--purple-night);">0h 00m</span>
+                                </div>
+                                <div class="preview-metric">
+                                    <span class="preview-metric-label">Dominical / Festivo</span>
+                                    <span class="preview-metric-val" id="preview-rf-horas"
+                                        style="color: var(--rose-alert);">0h 00m</span>
+                                </div>
+                                <div class="preview-metric">
+                                    <span class="preview-metric-label">Alistamiento Patio</span>
+                                    <span class="preview-metric-val" id="preview-alistamiento-total"
+                                        style="color: var(--amber-light);">0 min</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Botones de Acción -->
+                        <div class="form-actions-row">
+                            <button type="button" class="btn-primary-action" id="btn-guardar-turno">
+                                <span>💾</span> Guardar Turno en el Historial
+                            </button>
+                            <button type="button" class="btn-secondary-action" id="btn-limpiar-formulario">
+                                <span>🔄</span> Limpiar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- =================================================================
+                 VISTA 3: CATÁLOGO DE TABLAS DE SERVICIO
+                 ================================================================= -->
+            <section class="app-view" id="view-tablas" aria-labelledby="heading-tablas">
+                <h2 id="heading-tablas" class="visually-hidden" style="display:none;">Catálogo de Tablas</h2>
+
+                <div class="card-section">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
+                        <div>
+                            <div class="section-header-title"><span>📋</span> Catálogo de Tablas de Servicio <span class="badge" id="badge-contador-variantes" style="background: rgba(6, 182, 212, 0.2); color: var(--cyan-accent); font-size: 0.75rem; border: 1px solid rgba(6, 182, 212, 0.4); margin-left: 8px; border-radius: 8px; padding: 2px 8px;">0 Variantes</span></div>
+                            <div class="section-subtitle">Plantillas de rutas y horarios predeterminados para registro
+                                inmediato.</div>
+                        </div>
+                        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                            <button type="button" class="btn-secondary-action" id="btn-retroalimentar-catalogo"
+                                style="flex: initial; padding: 10px 18px; border-color: var(--cyan-primary); color: var(--cyan-primary);"
+                                title="Escanear la programación del operador y enriquecer las tablas con los horarios reales y variantes">
+                                <span>🔄</span> Retroalimentar desde Rol
+                                <span class="badge" id="badge-retroalimentar-count" style="background: var(--cyan-primary); color: #0b111e; padding: 2px 7px; border-radius: 10px; font-size: 0.75rem; font-weight: 700; margin-left: 4px;">0</span>
+                            </button>
+                            <button type="button" class="btn-primary-action" id="btn-abrir-modal-nueva-tabla"
+                                style="flex: initial; padding: 10px 18px;">
+                                <span>➕</span> Nueva Tabla de Patio
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Banner de Contexto Operativo y Estado de Hoy (26 de Octubre de 2026) -->
+                    <div class="catalogo-context-banner" id="banner-contexto-catalogo">
+                        <!-- Generado dinámicamente por app.js -->
+                    </div>
+
+                    <!-- Buscador -->
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <input type="text" id="input-buscar-tabla" class="form-control"
+                            placeholder="🔍 Buscar por código, ruta, patio o empresa...">
+                    </div>
+
+                    <!-- Grid de Tablas -->
+                    <div class="semanas-grid" id="grid-catalogo-tablas">
+                        <!-- Inyectado dinámicamente -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- =================================================================
+                 VISTA 4: DETALLE & LIQUIDACIÓN DE NÓMINA
+                 ================================================================= -->
+            <section class="app-view" id="view-liquidacion" aria-labelledby="heading-liquidacion">
+                <h2 id="heading-liquidacion" class="visually-hidden" style="display:none;">Detalle y Liquidación</h2>
+
+                <div class="card-section">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
+                        <div>
+                            <div class="section-header-title"><span>📑</span> Planilla de Turnos y Recargos Quincenales
+                            </div>
+                            <div class="section-subtitle">Detalle día a día de las horas trabajadas, alistamientos de
+                                patio y recargos de ley.</div>
+                        </div>
+                        <button type="button" class="btn-secondary-action" id="btn-imprimir-planilla"
+                            style="flex: initial; padding: 10px 18px;">
+                            <span>🖨️</span> Imprimir / Exportar Comprobante
+                        </button>
+                    </div>
+
+                    <!-- Tabla de Detalle -->
+                    <div class="table-responsive">
+                        <table class="data-table" id="tabla-detalle-turnos">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Tipo / Tabla</th>
+                                    <th>Horarios Ruta</th>
+                                    <th>Alistamiento</th>
+                                    <th>Valle</th>
+                                    <th>Horas Totales</th>
+                                    <th>Recargo Noc.</th>
+                                    <th>Dominical</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-detalle-turnos">
+                                <!-- Filas inyectadas dinámicamente -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Resumen Económico de Liquidación -->
+                    <div class="payroll-summary-card">
+                        <div class="payroll-summary-header">
+                            <div>
+                                <h3 style="font-size: 1.25rem; font-weight: 800;">💰 Liquidación Económica Estimada</h3>
+                                <p style="font-size: 0.82rem; color: var(--text-secondary);"
+                                    id="label-periodo-liquidacion">Período Octubre 2026 - Q2</p>
+                            </div>
+                            <div style="text-align: right;">
+                                <span style="font-size: 0.8rem; color: var(--text-muted);">Valor Hora Ordinaria:</span>
+                                <div style="font-size: 1.15rem; font-weight: 700; font-family: var(--font-mono); color: var(--amber-light);"
+                                    id="val-hora-ordinaria">$9.286</div>
+                            </div>
+                        </div>
+
+                        <div id="contenedor-desglose-liquidacion">
+                            <!-- Inyectado dinámicamente -->
+                        </div>
+
+                        <div class="payroll-total-row">
+                            <div class="total-label">Total Devengado Quincenal Estimado:</div>
+                            <div class="total-amount" id="total-devengado-quincenal">$0</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =================================================================
+                 VISTA 5: CONFIGURACIÓN LABORAL
+                 ================================================================= -->
+            <section class="app-view" id="view-config" aria-labelledby="heading-config">
+                <h2 id="heading-config" class="visually-hidden" style="display:none;">Configuración Laboral</h2>
+
+                <div class="card-section">
+                    <div class="section-header-title"><span>⚙️</span> Parámetros Laborales y de Empresa</div>
+                    <div class="section-subtitle">Configura tus condiciones salariales, operadora de transporte y
+                        parámetros legales de Colombia.</div>
+
+                    <form id="form-configuracion" onsubmit="return false;">
+                        <div class="form-row-grid">
+                            <div class="form-group">
+                                <label for="cfg-nombre-conductor">Nombre del Conductor / Operador</label>
+                                <input type="text" id="cfg-nombre-conductor" class="form-control" value="William Gómez">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="cfg-empresa-operadora">Empresa Operadora (TransMilenio / SITP)</label>
+                                <select id="cfg-empresa-operadora" class="form-control">
+                                    <optgroup label="🚍 Operadores Troncales (Articulados, Biarticulados y Duales)">
+                                        <option value="Capitalbus S.A.">Capitalbus S.A. (Troncal Américas)</option>
+                                        <option value="SI18 S.A.S.">SI18 S.A.S. (Troncales Calle 80, Norte y Suba)
+                                        </option>
+                                        <option value="Somos U S.A.S.">Somos U S.A.S. / Somos Bogotá Usme (Troncal Usme)
+                                        </option>
+                                        <option value="Ciudad Móvil S.A.">Ciudad Móvil S.A. (Portal Norte)</option>
+                                        <option value="Consorcio Express S.A.S. (Troncal)">Consorcio Express S.A.S. (San
+                                            Cristóbal, Usaquén y Troncales)</option>
+                                        <option value="Connexión Móvil S.A.">Connexión Móvil S.A. (Portal Sur)</option>
+                                        <option value="Express del Futuro S.A.">Express del Futuro S.A. (Troncal Calle
+                                            80)</option>
+                                        <option value="GMóvil S.A.S.">GMóvil S.A.S. (Troncal y Zonal)</option>
+                                        <option value="Bogotá Móvil">Bogotá Móvil (Operación Troncal)</option>
+                                    </optgroup>
+                                    <optgroup label="🚐 Operadores Zonales y de Alimentación (SITP)">
+                                        <option value="Consorcio Express S.A.S." selected>Consorcio Express S.A.S.
+                                            (Zonas San Cristóbal y Usaquén)</option>
+                                        <option value="Masivo Capital S.A.S.">Masivo Capital S.A.S. (Zonal y
+                                            Alimentación)</option>
+                                        <option value="ETIB S.A.S.">ETIB S.A.S. (Zona Bosa - Zonal y Alimentación)
+                                        </option>
+                                        <option value="Organización Suma S.A.S.">Organización Suma S.A.S. (Zona Ciudad
+                                            Bolívar)</option>
+                                        <option value="La Rolita">La Rolita - ODT (Empresa Distrital - Perdomo / Ciudad
+                                            Bolívar)</option>
+                                        <option value="Gran Américas Fontibón">Gran Américas Fontibón (Zona Fontibón)
+                                        </option>
+                                        <option value="E-Somos Fontibón S.A.S.">E-Somos Fontibón S.A.S. / E-Somos
+                                            Alimentación S.A.S. (Fontibón, Usme, Rafael Uribe)</option>
+                                        <option value="Gran Américas Usme S.A.S.">Gran Américas Usme S.A.S. (Zona Usme /
+                                            Patio El Uval)</option>
+                                        <option value="Mueve Fontibón">Mueve Fontibón (Zona Fontibón)</option>
+                                        <option value="Mueve Usme">Mueve Usme (Zona Usme)</option>
+                                        <option value="EMasivo 10 S.A.S.">EMasivo 10 S.A.S. (Zona Suba)</option>
+                                        <option value="EMasivo 16 S.A.S.">EMasivo 16 S.A.S. (Zona Suba)</option>
+                                        <option value="Este Es Mi Bus S.A.S.">Este Es Mi Bus S.A.S. (Zonal y
+                                            Alimentación)</option>
+                                    </optgroup>
+                                    <optgroup label="Otros Operadores">
+                                        <option value="Otro Operador">Otro Concesionario de Transporte</option>
+                                    </optgroup>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="cfg-salario-base">Salario Básico Mensual ($ COP)</label>
+                                <input type="number" id="cfg-salario-base" class="form-control" value="1950000"
+                                    step="1000">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="cfg-auxilio-transporte-display"
+                                    style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span>Auxilio de Transporte Legal</span>
+                                    <span class="badge-fijo-ley">🔒 Fijo por Ley Vigente</span>
+                                </label>
+                                <div style="position: relative;">
+                                    <input type="text" id="cfg-auxilio-transporte-display" class="form-control"
+                                        value="$ 249.095" readonly disabled
+                                        style="background: rgba(15, 23, 42, 0.7); color: var(--emerald-legal); font-weight: 800; font-family: var(--font-mono); cursor: not-allowed; border-color: rgba(16, 185, 129, 0.35);">
+                                    <input type="hidden" id="cfg-auxilio-transporte" value="249095">
+                                </div>
+                                <small style="color: var(--text-muted); font-size: 0.74rem; margin-top: 2px;">
+                                    Decreto 1470 de 2025 (vigente 2026). Aplica si el salario básico es ≤ 2 SMMLV
+                                    ($ 3.501.810). Se calcula automáticamente, sin modificación manual.
+                                </small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="cfg-horas-semanales">Jornada Semanal Legal</label>
+                                <select id="cfg-horas-semanales" class="form-control">
+                                    <option value="42" selected>42 Horas Semanales (Ley 2101 - Vigente)</option>
+                                    <option value="44">44 Horas Semanales</option>
+                                    <option value="46">46 Horas Semanales</option>
+                                    <option value="48">48 Horas Semanales (CST Clásico)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="cfg-divisor-hora">Divisor Mensual para Valor Hora</label>
+                                <input type="number" id="cfg-divisor-hora" class="form-control" value="210"
+                                    title="Para 42h semanales el divisor estándar es 210">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="cfg-pct-dominical">Recargo Dominical / Festivo</label>
+                                <select id="cfg-pct-dominical" class="form-control">
+                                    <option value="0.90" selected>90% (Ley 2466/2025 - Vigente desde 1-jul-2026)</option>
+                                    <option value="1.00">100% (Pago anticipado por la empresa - obligatorio desde 1-jul-2027)</option>
+                                </select>
+                                <small style="color: var(--text-muted); font-size: 0.74rem; margin-top: 2px;">
+                                    Jornada nocturna: 19:00 a 06:00 (Ley 2466/2025) · Recargo nocturno 35%.
+                                </small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="cfg-alistamiento-defecto">Alistamiento en Patio por Defecto (min)</label>
+                                <input type="number" id="cfg-alistamiento-defecto" class="form-control" value="15"
+                                    min="0" max="60">
+                            </div>
+                        </div>
+
+                        <div class="form-actions-row">
+                            <button type="button" class="btn-primary-action" id="btn-guardar-configuracion">
+                                <span>💾</span> Guardar Configuración
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </main>
+
+        <!-- BARRA DE NAVEGACIÓN MÓVIL INFERIOR (BOTTOM DOCK) -->
+        <nav class="bottom-mobile-nav" aria-label="Navegación móvil">
+            <button type="button" class="bottom-nav-item active" data-view="dashboard" id="mob-nav-dashboard">
+                <span class="nav-icon">📊</span>
+                <span>Dashboard</span>
+            </button>
+            <button type="button" class="bottom-nav-item" data-view="turnos" id="mob-nav-turnos">
+                <span class="nav-icon">⏱️</span>
+                <span>Turnos</span>
+            </button>
+            <button type="button" class="bottom-nav-item" data-view="tablas" id="mob-nav-tablas">
+                <span class="nav-icon">📋</span>
+                <span>Tablas</span>
+            </button>
+            <button type="button" class="bottom-nav-item" data-view="liquidacion" id="mob-nav-liquidacion">
+                <span class="nav-icon">📑</span>
+                <span>Planilla</span>
+            </button>
+            <button type="button" class="bottom-nav-item" data-view="config" id="mob-nav-config">
+                <span class="nav-icon">⚙️</span>
+                <span>Ajustes</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- MODAL PARA NUEVA TABLA PERSONALIZADA -->
+    <div class="modal-overlay" id="modal-nueva-tabla">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-titulo-tabla">➕ Nueva Tabla de Servicio de Patio</h3>
+                <button type="button" class="btn-close-modal" id="btn-cerrar-modal-tabla"
+                    title="Cerrar modal">&times;</button>
+            </div>
+            <form id="form-nueva-tabla" onsubmit="return false;">
+                <input type="hidden" id="modal-input-tabla-id" value="">
+                <div class="form-row-grid">
+                    <div class="form-group">
+                        <label for="modal-input-alias">Nombre / Código de la Tabla</label>
+                        <input type="text" id="modal-input-alias" class="form-control"
+                            placeholder="Ej: Tabla 15 - C137 Suba" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="modal-input-empresa">Empresa Operadora</label>
+                        <input type="text" id="modal-input-empresa" class="form-control"
+                            placeholder="Ej: Consorcio Express, Masivo Capital">
+                    </div>
+                    <div class="form-group">
+                        <label for="modal-input-ruta">Ruta de Servicio</label>
+                        <input type="text" id="modal-input-ruta" class="form-control" placeholder="Ej: B924, H13, 16-1">
+                    </div>
+                    <div class="form-group">
+                        <label for="modal-input-patio">Patio de Cabecera</label>
+                        <input type="text" id="modal-input-patio" class="form-control"
+                            placeholder="Ej: Patio Calle 80, Patio Américas">
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label for="modal-select-modalidad">Modalidad de la Tabla</label>
+                    <select id="modal-select-modalidad" class="form-control">
+                        <option value="partido">Turno Partido (Pico y Valle - 2 Bloques)</option>
+                        <option value="continuo">Turno Continuo (1 Bloque)</option>
+                    </select>
+                </div>
+
+                <!-- Bloque 1 Modal -->
+                <div class="bloque-card" style="margin-bottom: 14px;">
+                    <div class="bloque-card-header">
+                        <h4>Bloque 1 (Mañana o Turno Único)</h4>
+                    </div>
+                    <div class="bloque-horas-grid">
+                        <div class="form-group">
+                            <label for="modal-b1-e">Salida Ruta</label>
+                            <input type="time" id="modal-b1-e" class="form-control" value="04:30">
+                        </div>
+                        <div class="form-group">
+                            <label for="modal-b1-s">Llegada Patio</label>
+                            <input type="time" id="modal-b1-s" class="form-control" value="09:30">
+                        </div>
+                        <div class="form-group">
+                            <label for="modal-b1-ali">Alistamiento (min)</label>
+                            <input type="number" id="modal-b1-ali" class="form-control" value="15">
+                        </div>
+                        <div class="form-group">
+                            <label for="modal-b1-ent">Entrega (min)</label>
+                            <input type="number" id="modal-b1-ent" class="form-control" value="15">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bloque 2 Modal -->
+                <div class="bloque-card" id="modal-card-bloque-2" style="margin-bottom: 14px;">
+                    <div class="bloque-card-header">
+                        <h4>Bloque 2 (Pico Tarde)</h4>
+                    </div>
+                    <div class="bloque-horas-grid">
+                        <div class="form-group">
+                            <label for="modal-b2-e">Salida Ruta</label>
+                            <input type="time" id="modal-b2-e" class="form-control" value="14:30">
+                        </div>
+                        <div class="form-group">
+                            <label for="modal-b2-s">Llegada Patio</label>
+                            <input type="time" id="modal-b2-s" class="form-control" value="19:45">
+                        </div>
+                        <div class="form-group">
+                            <label for="modal-b2-ali">Alistamiento (min)</label>
+                            <input type="number" id="modal-b2-ali" class="form-control" value="10">
+                        </div>
+                        <div class="form-group">
+                            <label for="modal-b2-ent">Entrega (min)</label>
+                            <input type="number" id="modal-b2-ent" class="form-control" value="15">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions-row">
+                    <button type="button" class="btn-primary-action" id="btn-guardar-modal-tabla">
+                        <span>💾</span> Guardar Tabla en el Catálogo
+                    </button>
+                    <button type="button" class="btn-secondary-action" id="btn-cancelar-modal-tabla">
+                        Cancelar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Pegar Texto de WhatsApp / Rol -->
+    <div class="modal-overlay" id="modal-pegar-texto" role="dialog" aria-modal="true"
+        aria-labelledby="modal-texto-title">
+        <div class="modal-content" style="max-width: 580px;">
+            <div class="modal-header">
+                <h3 id="modal-texto-title">💬 Pegar Programación de WhatsApp / Rol</h3>
+                <button type="button" class="btn-close-modal" id="btn-cerrar-modal-texto"
+                    aria-label="Cerrar modal">&times;</button>
+            </div>
+            <p style="font-size: 0.84rem; color: var(--text-secondary); margin-bottom: 12px;">
+                Pega el mensaje de WhatsApp enviado por el despachador o las líneas del rol de turnos. El agente
+                extraerá fechas, horarios y descansos automáticamente.
+            </p>
+            <textarea id="textarea-texto-programacion" class="form-control" rows="8"
+                placeholder="Ejemplo:&#10;Lun 26: Tabla 01 B924 (04:30-09:30 / 14:30-19:45) Bus Z10-4052&#10;Mar 27: Tabla 01 B924 (04:30-09:30 / 14:30-19:45) Bus Z10-4052&#10;Mie 28: Tabla 04 K303 (13:45-22:15)&#10;Jue 29: DESCANSO&#10;Vie 30: Tabla 04 K303 (13:45-22:15)"></textarea>
+
+            <div class="form-actions-row" style="margin-top: 16px;">
+                <button type="button" class="btn-primary-action" id="btn-procesar-texto-programacion">
+                    <span>🔍</span> Procesar con Agente Inteligente
+                </button>
+                <button type="button" class="btn-secondary-action" id="btn-cancelar-modal-texto">
+                    Cancelar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Auditoría y Verificación de Turnos Extraídos (110% Efectivo) -->
+    <div class="modal-overlay" id="modal-verificacion-programacion" role="dialog" aria-modal="true"
+        aria-labelledby="modal-verif-title">
+        <div class="modal-content" style="max-width: 900px; width: 95%;">
+            <div class="modal-header">
+                <div>
+                    <h3 id="modal-verif-title">🔍 Auditoría y Verificación de Programación</h3>
+                    <div style="font-size: 0.8rem; color: var(--emerald-legal); font-weight: 700;"
+                        id="modal-verif-subtitle">
+                        Turnos extraídos exitosamente. Revisa y confirma antes de importar al historial.
+                    </div>
+                </div>
+                <button type="button" class="btn-close-modal" id="btn-cerrar-modal-verif"
+                    aria-label="Cerrar modal">&times;</button>
+            </div>
+
+            <!-- Vista previa de imagen si aplica -->
+            <div id="preview-imagen-captura-container"
+                style="display:none; margin-bottom: 14px; background: rgba(0,0,0,0.3); border-radius: 8px; padding: 10px; text-align: center;">
+                <img id="preview-imagen-captura" src="" alt="Captura analizada"
+                    style="max-height: 180px; max-width: 100%; border-radius: 6px; border: 1px solid var(--border-color); object-fit: contain;">
+            </div>
+
+            <!-- Tabla de Verificación de Días Detectados -->
+            <div class="table-responsive" style="max-height: 380px; overflow-y: auto;">
+                <table class="data-table" id="tabla-verificacion-turnos">
+                    <thead>
+                        <tr>
+                            <th style="width: 40px;"><input type="checkbox" id="check-todos-verif" checked
+                                    title="Seleccionar todos"></th>
+                            <th>Fecha</th>
+                            <th>Tipo</th>
+                            <th>Modalidad / Horarios</th>
+                            <th>Tabla / Móvil</th>
+                            <th>Confianza</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-verificacion-turnos">
+                        <!-- Generado dinámicamente -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Resumen y Confirmación -->
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--border-color);">
+                <div style="font-size: 0.88rem; color: var(--text-secondary);">
+                    <span>Total a importar: </span><strong id="conteo-dias-verif" style="color: var(--amber-light);">0
+                        días</strong>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button type="button" class="btn-secondary-action" id="btn-cancelar-modal-verif">
+                        Descartar
+                    </button>
+                    <button type="button" class="btn-primary-action" id="btn-confirmar-importacion-masiva">
+                        <span>🚀</span> Confirmar e Importar al Historial
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts Modulares -->
+    <script src="js/festivos.js"></script>
+    <script src="js/calculos.js"></script>
+    <script src="js/tablas.js"></script>
+    <script src="js/lector_programacion.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>

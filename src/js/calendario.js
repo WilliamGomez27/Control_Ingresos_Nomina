@@ -9,6 +9,8 @@ import { guardar } from "./datos.js";
 // CALENDARIO, FORMULARIO DE TURNOS / NOVEDADES Y MODAL ZOOM
 // =============================================================
 
+let timerMsgTurno = null;
+
 export function aplicarFiltroTurnos(filtro, guardarLS = true) {
     state.filtroTurnosVista = ["q1", "q2", "mes"].includes(filtro) ? filtro : "q1";
     if (guardarLS) {
@@ -86,6 +88,9 @@ export function pintarGrid() {
             seleccionarDia(f, d);
             if (d) {
                 abrirModalZoomTurno(f);
+            } else if ($("cardRegistroTurno")) {
+                $("cardRegistroTurno").open = true;
+                $("cardRegistroTurno").scrollIntoView({ behavior: "smooth", block: "nearest" });
             }
         };
         c.appendChild(b);
@@ -190,7 +195,7 @@ export function pintarTurnosRecientes() {
             $("js").value = t.s;
             delete $("js").dataset.auto;
             updateLivePreview();
-            $("jadd").click();
+            guardarTurnoFormulario({ avanzarDia: true, conToast: true, guardarReciente: true, validarVacio: true });
         };
         cont.appendChild(chip);
     });
@@ -217,7 +222,8 @@ export function seleccionarDia(f, d) {
         }
     }
     const descTipo = tipo === "descanso" ? "el descanso del " : (tipo === "turno" ? "el turno del " : "la novedad del ");
-    $("jmsg").textContent = d ? "✏️ Editando " + descTipo + Number(f.slice(8)) + ": al guardar se reemplaza." : "";
+    const sufijoEd = tipo === "turno" ? ": los cambios se guardan automáticamente." : ": al guardar se reemplaza.";
+    $("jmsg").textContent = d ? "✏️ Editando " + descTipo + Number(f.slice(8)) + sufijoEd : "";
     updateLivePreview();
     pintarGrid();
 }
@@ -798,8 +804,12 @@ export function cambiarTipoRegistro(tipo) {
     if (tipo === "turno") {
         $("panelFormTurno").style.display = "block";
         $("panelFormNovedad").style.display = "none";
-        $("tituloRegistro").textContent = "Registrar Turno Laboral";
-        $("jadd").textContent = "💾 Guardar Turno";
+        $("tituloRegistro").textContent = "Registrar o Editar Turno";
+        if ($("jadd")) {
+            $("jadd").textContent = "💾 Guardar Turno";
+            $("jadd").style.display = "none";
+        }
+        $("ayudaFestivoTexto").textContent = "Guardado automático al definir Entrada y Salida. Domingos y festivos de Colombia se detectan automáticamente.";
         $("ayudaFestivoTexto").style.display = "block";
         if ($("jn_f1") && $("jn_f1").value && $("jf")) {
             fijarFechaTurno($("jn_f1").value, false);
@@ -809,6 +819,7 @@ export function cambiarTipoRegistro(tipo) {
     } else {
         $("panelFormTurno").style.display = "none";
         $("panelFormNovedad").style.display = "block";
+        if ($("jadd")) $("jadd").style.display = "";
         $("ayudaFestivoTexto").style.display = "none";
         $("festivoBadge").style.display = "none";
 
@@ -962,6 +973,70 @@ export const autoSalida = () => {
     updateLivePreview();
 };
 
+// Guarda el turno actual del formulario (automático al modificar Entrada/Salida o 1 toque en sugeridos)
+export function guardarTurnoFormulario({ avanzarDia = false, conToast = true, guardarReciente = true, validarVacio = false } = {}) {
+    const f = $("jf") ? $("jf").value : "";
+    const e = $("je") ? $("je").value : "";
+    const s = $("js") ? $("js").value : "";
+
+    if (!f || !e || !s) {
+        if (validarVacio && $("jmsg")) $("jmsg").textContent = "⚠️ Completa la fecha, la hora de entrada y la de salida.";
+        return false;
+    }
+    if (e === s) {
+        if ($("jmsg")) $("jmsg").textContent = "⚠️ La hora de salida no puede ser igual a la de entrada.";
+        return false;
+    }
+    if (!fechaValida(f) || !RX_HORA.test(e) || !RX_HORA.test(s)) {
+        if (validarVacio && $("jmsg")) $("jmsg").textContent = "⚠️ La fecha o las horas no son válidas.";
+        return false;
+    }
+
+    const m = f.slice(0, 7);
+    const q = Number(f.slice(8)) <= 15 ? 1 : 2;
+    const k = K(m, q);
+    const r = state.S.q[k] || (state.S.q[k] = { h: {}, otras: 0, bono: 0, dias: [] });
+
+    const diaAnt = (r.dias || []).find(d => d.f === f);
+    const reemplazo = Boolean(diaAnt);
+    const notaPrev = (diaAnt && (!diaAnt.tipo || diaAnt.tipo === "turno") && typeof diaAnt.nota === "string" && diaAnt.nota.trim()) ? diaAnt.nota.trim() : "";
+    const sinCompPrev = (diaAnt && (!diaAnt.tipo || diaAnt.tipo === "turno") && typeof diaAnt.sinComp === "boolean") ? diaAnt.sinComp : undefined;
+    const progPrev = diaAnt && diaAnt.prog ? diaAnt.prog : null;
+    r.dias = (r.dias || []).filter(d => d.f !== f);
+    r.dias.push({ f, tipo: "turno", e, s, ...(notaPrev ? { nota: notaPrev } : {}), ...(typeof sinCompPrev === "boolean" ? { sinComp: sinCompPrev } : {}), ...(progPrev ? { prog: progPrev } : {}) });
+    r.dias.sort((a, b) => (a.f < b.f ? -1 : 1));
+
+    if (guardarReciente) registrarTurnoManualReciente(e, s);
+    guardar(true);
+    pintarGrid();
+    jornadas();
+    uiHooks.pintar();
+    uiHooks.historial();
+    uiHooks.cargarDetalles();
+
+    if (avanzarDia) {
+        if ($("jmsg")) $("jmsg").textContent = (reemplazo ? "♻️ Se reemplazó el turno del " + Number(f.slice(8)) + " de " + MES[ym(m)[1] - 1] : "✅ Turno guardado") + ".";
+        if (conToast) mostrarToast(`✓ Turno ${e} – ${s} guardado`);
+        const dSig = new Date(f + "T12:00:00");
+        dSig.setDate(dSig.getDate() + 1);
+        fijarFechaTurno(dSig.getFullYear() + "-" + p2(dSig.getMonth() + 1) + "-" + p2(dSig.getDate()));
+        if ($("je")) $("je").value = "";
+        if ($("js")) {
+            $("js").value = "";
+            delete $("js").dataset.auto;
+        }
+        checkHolidayBadge();
+        updateLivePreview();
+        pintarGrid();
+    } else {
+        if ($("jmsg")) $("jmsg").textContent = `✓ Guardado automático: ${e} – ${s} (${Number(f.slice(8))} de ${MES[ym(m)[1] - 1]}).`;
+        if (conToast) mostrarToast(`✓ Guardado automático (${e} – ${s})`);
+    }
+    clearTimeout(timerMsgTurno);
+    timerMsgTurno = setTimeout(() => { if ($("jmsg")) $("jmsg").textContent = ""; }, 3500);
+    return true;
+}
+
 export function initCalendarioUI() {
     if ($("jf")) {
         $("jf").addEventListener("change", () => {
@@ -976,8 +1051,38 @@ export function initCalendarioUI() {
         btn.onclick = () => cambiarTipoRegistro(btn.dataset.tipo);
     });
 
-    if ($("je")) $("je").addEventListener("input", updateLivePreview);
-    if ($("js")) $("js").addEventListener("input", updateLivePreview);
+    if ($("je")) {
+        $("je").addEventListener("input", () => {
+            if (RX_HORA.test($("je").value || "")) autoSalida();
+            updateLivePreview();
+            if (state.regTipoActual === "turno" && RX_HORA.test($("je").value || "") && RX_HORA.test($("js").value || "")) {
+                guardarTurnoFormulario({ avanzarDia: false, conToast: false, guardarReciente: false });
+            }
+        });
+        $("je").addEventListener("change", () => {
+            autoSalida();
+            updateLivePreview();
+            if (state.regTipoActual === "turno") {
+                guardarTurnoFormulario({ avanzarDia: false, conToast: true, guardarReciente: true });
+            }
+        });
+    }
+    if ($("js")) {
+        $("js").addEventListener("input", () => {
+            delete $("js").dataset.auto;
+            updateLivePreview();
+            if (state.regTipoActual === "turno" && RX_HORA.test($("je").value || "") && RX_HORA.test($("js").value || "")) {
+                guardarTurnoFormulario({ avanzarDia: false, conToast: false, guardarReciente: false });
+            }
+        });
+        $("js").addEventListener("change", () => {
+            delete $("js").dataset.auto;
+            updateLivePreview();
+            if (state.regTipoActual === "turno") {
+                guardarTurnoFormulario({ avanzarDia: false, conToast: true, guardarReciente: true });
+            }
+        });
+    }
     if ($("jn_f1")) {
         $("jn_f1").addEventListener("change", updateLivePreview);
         $("jn_f1").addEventListener("input", () => { pintarGrid(); updateLivePreview(); });
@@ -991,10 +1096,7 @@ export function initCalendarioUI() {
     if ($("ausDescSal")) $("ausDescSal").addEventListener("change", updateLivePreview);
     if ($("ausDescAux")) $("ausDescAux").addEventListener("change", updateLivePreview);
 
-    if ($("je")) $("je").addEventListener("change", autoSalida);
-    if ($("js")) $("js").addEventListener("input", () => delete $("js").dataset.auto);
-
-    // Botones marcar entrada y salida ahora
+    // Botones marcar entrada y salida ahora (auto-guardan el turno)
     if ($("bent")) {
         $("bent").onclick = () => {
             const n = new Date();
@@ -1002,6 +1104,7 @@ export function initCalendarioUI() {
             $("je").value = hm(n);
             checkHolidayBadge();
             autoSalida();
+            guardarTurnoFormulario({ avanzarDia: false, conToast: true, guardarReciente: true });
         };
     }
 
@@ -1010,65 +1113,14 @@ export function initCalendarioUI() {
             $("js").value = hm(new Date());
             delete $("js").dataset.auto;
             updateLivePreview();
+            guardarTurnoFormulario({ avanzarDia: false, conToast: true, guardarReciente: true });
         };
     }
 
     if ($("jadd")) {
         $("jadd").onclick = () => {
             if (state.regTipoActual === "turno") {
-                const f = $("jf").value;
-                const e = $("je").value;
-                const s = $("js").value;
-
-                if (!f || !e || !s) {
-                    $("jmsg").textContent = "⚠️ Completa la fecha, la hora de entrada y la de salida.";
-                    return;
-                }
-                if (e === s) {
-                    $("jmsg").textContent = "⚠️ La hora de salida no puede ser igual a la de entrada.";
-                    return;
-                }
-
-                if (!fechaValida(f) || !RX_HORA.test(e) || !RX_HORA.test(s)) {
-                    $("jmsg").textContent = "⚠️ La fecha o las horas no son válidas.";
-                    return;
-                }
-
-                const m = f.slice(0, 7);
-                const q = Number(f.slice(8)) <= 15 ? 1 : 2;
-                const k = K(m, q);
-                const r = state.S.q[k] || (state.S.q[k] = { h: {}, otras: 0, bono: 0, dias: [] });
-
-                const diaAnt = (r.dias || []).find(d => d.f === f);
-                const reemplazo = Boolean(diaAnt);
-                const notaPrev = (diaAnt && (!diaAnt.tipo || diaAnt.tipo === "turno") && typeof diaAnt.nota === "string" && diaAnt.nota.trim()) ? diaAnt.nota.trim() : "";
-                const sinCompPrev = (diaAnt && (!diaAnt.tipo || diaAnt.tipo === "turno") && typeof diaAnt.sinComp === "boolean") ? diaAnt.sinComp : undefined;
-                const progPrev = diaAnt && diaAnt.prog ? diaAnt.prog : null;
-                r.dias = (r.dias || []).filter(d => d.f !== f);
-                r.dias.push({ f, tipo: "turno", e, s, ...(notaPrev ? { nota: notaPrev } : {}), ...(typeof sinCompPrev === "boolean" ? { sinComp: sinCompPrev } : {}), ...(progPrev ? { prog: progPrev } : {}) });
-                r.dias.sort((a, b) => (a.f < b.f ? -1 : 1));
-
-                registrarTurnoManualReciente(e, s);
-                guardar(true);
-                pintarGrid();
-                jornadas();
-                uiHooks.pintar();
-                uiHooks.historial();
-                uiHooks.cargarDetalles();
-
-                $("jmsg").textContent = (reemplazo ? "♻️ Se reemplazó el turno del " + Number(f.slice(8)) + " de " + MES[ym(m)[1] - 1] : "✅ Turno guardado") + ".";
-                mostrarToast(`✓ Turno ${e} – ${s} guardado`);
-                // Pasa al día siguiente para seguir cargando la quincena sin tocar la fecha
-                const dSig = new Date(f + "T12:00:00");
-                dSig.setDate(dSig.getDate() + 1);
-                fijarFechaTurno(dSig.getFullYear() + "-" + p2(dSig.getMonth() + 1) + "-" + p2(dSig.getDate()));
-                $("je").value = "";
-                $("js").value = "";
-                delete $("js").dataset.auto;
-                checkHolidayBadge();
-                updateLivePreview();
-                pintarGrid();
-                setTimeout(() => $("jmsg").textContent = "", 3500);
+                guardarTurnoFormulario({ avanzarDia: false, conToast: true, guardarReciente: true, validarVacio: true });
             } else {
                 // Guardar novedad (descanso, ausencia, incapacidad)
                 const f1 = $("jn_f1").value;
@@ -1179,8 +1231,10 @@ export function initCalendarioUI() {
                         if ($("je") && $("je").value && $("js") && !$("js").value) {
                             autoSalida();
                         }
+                        guardarTurnoFormulario({ avanzarDia: false, conToast: true, guardarReciente: true, validarVacio: true });
+                    } else if ($("jadd")) {
+                        $("jadd").click();
                     }
-                    if ($("jadd")) $("jadd").click();
                     setTimeout(() => {
                         if (state.regTipoActual === "turno" && $("je")) {
                             $("je").focus();
@@ -1231,8 +1285,12 @@ export function initCalendarioUI() {
             const d = obtenerDiaPorFecha(state.zoomDiaActual);
             cerrarModalZoomTurno();
             seleccionarDia(state.zoomDiaActual, d);
-            const formCard = $("tituloRegistro");
-            if (formCard) formCard.scrollIntoView({ behavior: "smooth", block: "center" });
+            if ($("cardRegistroTurno")) {
+                $("cardRegistroTurno").open = true;
+                $("cardRegistroTurno").scrollIntoView({ behavior: "smooth", block: "center" });
+            } else if ($("tituloRegistro")) {
+                $("tituloRegistro").scrollIntoView({ behavior: "smooth", block: "center" });
+            }
         };
     }
     if ($("btnZoomEliminar")) {

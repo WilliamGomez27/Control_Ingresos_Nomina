@@ -3,7 +3,7 @@ import "../css/componentes.css";
 import "../css/impresion.css";
 import "../css/malla.css";
 
-import { TIPOS, BTN, claseBtn } from "./config.js";
+import { BTN, claseBtn } from "./config.js";
 import { state, LS, $, mostrarAviso, uiHooks } from "./state.js";
 import { p2 } from "./utils.js";
 import { leer, migrarBono, guardar } from "./datos.js";
@@ -118,8 +118,8 @@ function buildDynamicContainers() {
             e.className = claseBtn(b[0]);
             e.innerHTML = `<span class="metric-label">${b[1]}</span><span class="metric-val">$0</span>`;
             e.onclick = () => {
-                if (b[0] === "hist") {
-                    activarTab("view-horas");
+                if (b[0] === "turnos" || b[0] === "hist") {
+                    activarTab("view-jornadas");
                     return;
                 }
                 state.sel = b[0];
@@ -136,20 +136,6 @@ function buildDynamicContainers() {
         });
     }
 
-    if ($("horas") && $("recAuto")) {
-        $("horas").innerHTML = "";
-        $("recAuto").innerHTML = "";
-        TIPOS.forEach(t => {
-            const w = document.createElement("div");
-            if (t[3]) {
-                w.innerHTML = `<label for="h_${t[0]}" id="lbl_${t[0]}">${t[1]}</label><input type="text" id="h_${t[0]}" inputmode="decimal" value="0">`;
-                $("horas").appendChild(w);
-            } else {
-                w.innerHTML = `<label for="h_${t[0]}" id="lbl_${t[0]}">${t[1]}</label><input type="text" id="h_${t[0]}" value="0 h" readonly tabindex="-1"><span class="ro-val" id="v_${t[0]}">$0</span>`;
-                $("recAuto").appendChild(w);
-            }
-        });
-    }
 }
 
 const MENSAJE_ACTUALIZACION = "Hola William Gomez te invita a probar su nueva version XD";
